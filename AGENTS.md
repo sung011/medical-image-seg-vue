@@ -44,7 +44,7 @@ src/
 - 로그인 사용자: `sessionStorage` 키 `medlens_user`. 읽고 쓰기는 `src/components/login/authSession.js`만 사용한다.
 - 채점 결과: `sessionStorage` 키 `medlens.review`. 읽고 쓰기는 `src/components/Medical/review/reviewModel.js`만 사용한다.
 - 풀이 화면 쿼리: `region` (`brain` `chest` `abdomen` `knee`), `type` (예: `CT`).
-- 백엔드 주소는 `src/apiBase.js`의 `API_BASE`만 고친다. 기본값은 `https://d180iw8imfaysk.cloudfront.net`. 화면 호스트를 API로 쓰지 않는다. 로컬과 클라우드플레어 모두 이 https 주소를 직접 부른다. 개발 서버의 `ACCOUNT_PROXY_TARGET`과 `/__api`도 같은 주소다. 각 요청 파일은 경로만 이 값 뒤에 붙인다.
+- 백엔드 주소는 `src/apiBase.js`의 `API_BASE`만 고친다. 기본값은 `https://d180iw8imfaysk.cloudfront.net`. 학습 요청은 이 주소를 직접 부른다. 화면 호스트가 다르면 로그인·마이페이지는 `/__api`로 보내고, `worker.js`가 같은 CloudFront로 넘긴다. `/stylesheets` 영상도 워커가 NCloud `biz02gj`로 넘긴다. 개발 서버의 `ACCOUNT_PROXY_TARGET`과 `/__api`도 같은 주소다.
 - 영상 파일 주소는 `src/imageBase.js`의 `IMAGE_BASE`만 고친다. 기본값은 `https://kr.object.ncloudstorage.com/biz02gj`. 문제·리뷰·리뷰노트·학습 기록은 상대 경로를 이 값 뒤에 붙인다. NCloud 절대 주소에 버킷 `biz02gj`가 없으면 그 버킷을 넣는다. 제출 이미지가 비면 문제 `st_image`를 쓴다. `/knee_series/`는 공개 버킷에 없으므로 `studyIdx`와 장 번호로 `GET /learning/problem/{번호}/image?slice_index=`를 쓴다(`buildImageUrl`).
 
 ## 구현 습관

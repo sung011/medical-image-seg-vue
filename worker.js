@@ -1,7 +1,7 @@
-// 화면이 /__api 로 보낸 요청을 학습 서버로 넘긴다.
-// 주소는 src/apiBase.js 의 DEFAULT_API_BASE, vue.config.js 의 API_ORIGIN 과 같다.
-// 기본 주소가 https 이면 화면은 CloudFront 를 직접 부르고 이 경로는 쓰지 않는다.
+// /__api 는 학습 서버(CloudFront)로, /stylesheets 는 공개 영상 버킷으로 넘긴다.
+// 학습 주소는 src/apiBase.js 의 DEFAULT_API_BASE, vue.config.js 의 API_ORIGIN 과 같다.
 const UPSTREAM = 'https://d180iw8imfaysk.cloudfront.net'
+const IMAGE_ORIGIN = 'https://kr.object.ncloudstorage.com/biz02gj'
 
 export default {
   async fetch(request, env) {
@@ -9,8 +9,23 @@ export default {
     if (url.pathname === '/__api' || url.pathname.startsWith('/__api/')) {
       return proxyToElb(request, url)
     }
+    if (url.pathname.startsWith('/stylesheets/')) {
+      return proxyStylesheet(request, url)
+    }
     return env.ASSETS.fetch(request)
   }
+}
+
+async function proxyStylesheet(request, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, { status: 405 })
+  }
+  const upstream = await fetch(IMAGE_ORIGIN + url.pathname + url.search, { method: request.method, redirect: 'manual' })
+  const headers = new Headers()
+  const type = upstream.headers.get('content-type')
+  if (type) headers.set('content-type', type)
+  headers.set('cache-control', 'public, max-age=86400')
+  return new Response(upstream.body, { status: upstream.status, headers })
 }
 
 async function proxyToElb(request, url) {

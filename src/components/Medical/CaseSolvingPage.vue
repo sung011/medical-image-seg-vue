@@ -307,7 +307,8 @@ export default {
     },
     async fetchStorageBlob(path) {
       const res = await fetch(path)
-      if (!res.ok) {
+      const type = (res.headers.get('content-type') || '').toLowerCase()
+      if (!res.ok || type.includes('text/html') || type.includes('application/json')) {
         throw new Error('저장소 이미지를 불러오지 못했습니다.')
       }
       const blob = await res.blob()

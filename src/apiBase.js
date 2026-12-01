@@ -63,6 +63,17 @@ function browserApiBase(origin) {
 export const API_BASE = browserApiBase(CANONICAL_API_BASE) || INVALID_API_BASE
 dropUntrustedOverride(CANONICAL_API_BASE)
 
+/** 화면 호스트와 학습 서버가 다르면 계정 요청만 같은 출처 /__api 로 보낸다. 워커·개발 서버가 CloudFront로 넘기고, 로그인 쿠키는 이 화면에 남긴다. */
+export function accountApiBase() {
+  if (!CANONICAL_API_BASE || typeof window === 'undefined' || !window.location) return API_BASE
+  try {
+    if (new URL(CANONICAL_API_BASE).origin !== window.location.origin) return '/__api'
+  } catch (e) {
+    return API_BASE
+  }
+  return CANONICAL_API_BASE
+}
+
 /** 계정 프록시 대상(ACCOUNT_PROXY_TARGET)의 정규 origin. 실행 설정에서만 온다. */
 export const ACCOUNT_TARGET = canonicalOrigin(process.env.VUE_APP_ACCOUNT_UPSTREAM)
 

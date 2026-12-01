@@ -1,16 +1,16 @@
 // 마이페이지·설정·로그인의 계정 API 요청 모음 (MYPAGE-TEAM-FE-20261123). 화면은 이 파일과 login/accountSession.js 만 부른다.
 //
 // 지키는 규칙
-// - 주소는 src/apiBase.js 의 API_BASE 다. 로컬과 클라우드플레어 모두 https://d180iw8imfaysk.cloudfront.net 이다.
-//   /account-api 는 백엔드에 없다. 로그인은 ${API_BASE}/login 이다.
+// - 학습 데이터는 API_BASE(CloudFront)다. 화면 호스트가 다르면 로그인·마이페이지는 /__api 로 보내고
+//   워커가 CloudFront 로 넘긴다. 그래야 로그인 쿠키가 이 화면에 남는다. /account-api 는 백엔드에 없다.
 // - 회원은 서버가 쿠키 세션으로 정한다. 쓰기(로그아웃·정보 수정·비밀번호 변경)에는 화면이 예상한 회원 번호를
 //   X-Medlens-Account 로 보내고, 프록시가 쿠키의 회원과 같을 때만 넘긴다(번호는 인증이 아니라 대상 확인용).
 // - 비밀번호·이름·생년월일은 저장소·URL·콘솔에 쓰지 않는다. 서버 원문 오류도 화면에 내지 않는다.
 // - 한 번의 호출은 응답 헤더부터 본문(JSON)까지 15초 제한과 취소가 함께 적용된다. 실패해도 자동으로 다시 보내지 않는다.
 
-import { API_BASE } from '../../apiBase'
+import { accountApiBase } from '../../apiBase'
 
-export const ACCOUNT_API_BASE = API_BASE
+export const ACCOUNT_API_BASE = accountApiBase()
 const TIMEOUT_MS = 15000
 const KNOWN_FIELDS = ['user_name', 'user_un', 'user_sp', 'current_password', 'expected_version', 'new_password', 'new_password_confirm']
 
