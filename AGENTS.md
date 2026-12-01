@@ -44,8 +44,8 @@ src/
 - 로그인 사용자: `sessionStorage` 키 `medlens_user`. 읽고 쓰기는 `src/components/login/authSession.js`만 사용한다.
 - 채점 결과: `sessionStorage` 키 `medlens.review`. 읽고 쓰기는 `src/components/Medical/review/reviewModel.js`만 사용한다.
 - 풀이 화면 쿼리: `region` (`brain` `chest` `abdomen` `knee`), `type` (예: `CT`).
-- 백엔드 주소는 `src/apiBase.js`의 `API_BASE`만 고친다. 개발 서버에서는 `/__api`(vue.config.js 프록시), 기본값은 `http://127.0.0.1:8000`. 각 요청 파일은 경로만 이 값 뒤에 붙인다. 로그인·로그아웃·무릎 채점은 `credentials: 'include'`로 서버 세션 쿠키를 쓴다.
-- 영상 파일 주소는 `src/imageBase.js`의 `IMAGE_BASE`만 고친다. 기본값은 `https://kr.object.ncloudstorage.com/biz02gj`. 문제·리뷰·리뷰노트·학습 기록은 상대 경로를 이 값 뒤에 붙인다. `/knee_series/`는 공개 버킷에 없으므로 `studyIdx`와 장 번호로 `GET /learning/problem/{번호}/image?slice_index=`를 쓴다(`buildImageUrl`).
+- 백엔드 주소는 `src/apiBase.js`의 `API_BASE`만 고친다. 기본값은 `http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com`. 개발 서버의 계정 프록시(`vue.config.js`의 `ACCOUNT_PROXY_TARGET`)와 `/__api`도 같은 주소다. 각 요청 파일은 경로만 이 값 뒤에 붙인다. 로그인·로그아웃·무릎 채점은 `credentials: 'include'`로 서버 세션 쿠키를 쓴다.
+- 영상 파일 주소는 `src/imageBase.js`의 `IMAGE_BASE`만 고친다. 기본값은 `https://kr.object.ncloudstorage.com/biz02gj`. 문제·리뷰·리뷰노트·학습 기록은 상대 경로를 이 값 뒤에 붙인다. NCloud 절대 주소에 버킷 `biz02gj`가 없으면 그 버킷을 넣는다. 제출 이미지가 비면 문제 `st_image`를 쓴다. `/knee_series/`는 공개 버킷에 없으므로 `studyIdx`와 장 번호로 `GET /learning/problem/{번호}/image?slice_index=`를 쓴다(`buildImageUrl`).
 
 ## 구현 습관
 

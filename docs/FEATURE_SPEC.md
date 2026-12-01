@@ -4,8 +4,8 @@
 
 ## 공통
 
-- [x] 백엔드 주소는 `src/apiBase.js`의 `API_BASE` 한곳이다. 개발 서버(`localhost:8080` 등, 포트가 8000이 아닐 때)는 같은 출처 `/__api`로 보내고 `vue.config.js`가 `http://127.0.0.1:8000`으로 넘긴다(세션 쿠키용). 그 외 로컬은 `http://127.0.0.1:8000`, 다른 호스트는 같은 호스트의 8000포트다. 주소에 `?api=`를 붙이거나 `localStorage` 키 `medlens_api_base`가 있으면 그 값을 쓴다. 로그인·팝업·문의·오늘 현황·리뷰노트·학습 기록·채점 이미지·문제·채점·용어 요청이 이 값을 붙인다
-- [x] 개발 서버에서는 `API_BASE`가 `/__api`이고, 로그인·로그아웃·무릎 채점은 `apiCredentials()`로 같은 출처일 때만 쿠키를 보낸다. 크로스 오리진에 쿠키를 붙이면 CORS `*` 때문에 요청이 실패한다. 로그아웃은 `POST /logout` 후 `medlens_user`를 지운다
+- [x] 백엔드 주소는 `src/apiBase.js`의 `API_BASE` 한곳이다. `VUE_APP_API_BASE`가 없으면 루프백(`localhost`, `127.0.0.1`)에서는 `http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com`을 쓰고, 다른 호스트로 열면 그 호스트의 8000포트다. `vue.config.js`의 계정 프록시 `ACCOUNT_PROXY_TARGET`과 `/__api` 기본값도 같은 주소다. 두 origin이 다르면 로그인을 막는다. `?api=`와 `localStorage` 키 `medlens_api_base`는 쓰지 않고, 실행 설정과 다른 저장값은 지운다. 팝업·문의·오늘 현황·리뷰노트·학습 기록·채점 이미지·문제·채점·용어 요청이 이 값을 붙인다
+- [x] 학습 `API_BASE`는 절대 주소라 `apiCredentials()`가 `same-origin`이다. 로그인·마이페이지·무릎 채점은 같은 출처 `/account-api`로 쿠키를 보낸다. 크로스 오리진에 쿠키를 붙이면 CORS `*` 때문에 요청이 실패한다. 로그아웃은 `POST /logout` 후 `medlens_user`를 지운다
 - [x] 안내 알림은 브라우저 `alert` 대신 SweetAlert2다. 호출은 `src/notify.js`의 `showMessage`만 사용한다
 - [x] `/` 는 세션이 있으면 `/main`, 없으면 소개 원페이지(`IntroPage`)다
 - [x] 로그아웃은 서버 `POST /logout` 후 `medlens_user`와 `medlens.review`를 지우고 `/login`으로 간다
@@ -25,7 +25,7 @@
 - [x] 홈의 학습 기록 카드는 `/history`로 이동한다
 - [x] 홈의 화면 분석 카드는 `/analyze`로 이동한다
 - [x] 헤더 "마이페이지"는 `/mypage`로 이동한다. 화면 내용의 연결 상태는 아래 마이페이지 절을 본다
-- [x] 이벤트 팝업은 `GET http://127.0.0.1:8000/popups` 목록을 화면 왼쪽 위부터 여러 장 띄운다. 제목 줄을 끌어 각 팝업을 옮길 수 있다. ×·닫기는 그 팝업만 지금 화면에서 닫고, "오늘 하루 보지 않기"는 그 팝업만 오늘 다시 뜨지 않는다
+- [x] 이벤트 팝업은 `GET ${API_BASE}/popups` 목록을 화면 왼쪽 위부터 여러 장 띄운다. 제목 줄을 끌어 각 팝업을 옮길 수 있다. ×·닫기는 그 팝업만 지금 화면에서 닫고, "오늘 하루 보지 않기"는 그 팝업만 오늘 다시 뜨지 않는다
 - [x] `pp_link`가 있을 때만 "참여하기"를 보여 준다. http 주소는 새 탭, 그 외 경로는 앱 안에서 이동한다
 - [x] 헤더 "문의하기"는 채팅 창을 연다. `GET /qa?user_idx=`로 최근 문의를 보여주고, 첫 글은 `POST /qa`, 이어서 쓴 글은 `POST /qa/{idx}/messages`로 보낸다
 
@@ -165,7 +165,7 @@
 ## 리뷰노트 `/note`
 
 - [x] 학습 설정과 같은 왼쪽 메뉴와 상단 `MainHeader`를 쓴다. 메뉴의 "리뷰노트"가 선택된다
-- [x] `GET /learning/reviews?user_idx=`로 세션 `idx`의 불일치·부분일치를 보여 준다. 같은 문제는 가장 최근 제출만 보고, 그 결과가 불일치·부분일치일 때만 카드로 남긴다
+- [x] `GET /learning/reviews?user_idx=`로 세션 `idx`의 불일치·부분일치를 보여 준다. 같은 문제는 가장 최근 제출만 보고, 그 결과가 불일치·부분일치일 때만 카드로 남긴다. 카드 이미지는 `image_url` 또는 `image`다. NCloud 절대 주소에 버킷 `biz02gj`가 없으면 `src/imageBase.js`가 붙인다. 둘 다 비면 그 `study_idx`의 문제 `st_image`를 쓴다
 - [x] 전체·불일치·부분일치로 거르고, 최신순·오래된순으로 정렬한다. 한 페이지에 8장이고, 항목이 있으면 번호가 보인다
 - [x] "다시 풀기"는 그 카드의 `region`, `type`, `idx`(study)로 `/medical`에 간다
 - [x] 항목이 없으면 "복습할 문제가 아직 없어요."를 보여 준다
@@ -173,7 +173,7 @@
 ## 학습 기록 `/history`
 
 - [x] 학습 설정과 같은 왼쪽 메뉴와 상단 `MainHeader`를 쓴다. 메뉴의 "학습 기록"이 선택된다
-- [x] `GET /learning/history?user_idx=`로 세션 `idx`의 제출을 최신순으로 모두 가져온다. 일치·부분일치·불일치를 함께 보여 준다
+- [x] `GET /learning/history?user_idx=`로 세션 `idx`의 제출을 최신순으로 모두 가져온다. 일치·부분일치·불일치를 함께 보여 준다. 케이스 썸네일은 `image`다. NCloud 절대 주소에 버킷 `biz02gj`가 없으면 `src/imageBase.js`가 붙인다. 비어 있으면 그 `study_idx`의 문제 `st_image`를 쓴다
 - [x] 진도는 기간 안 서로 다른 문제 수 / 활성 문제 수, 일치률은 그 문제의 가장 최근 결과가 일치인 비율이다
 - [x] ROI 정확도는 저장된 IoU 평균이 아니라, 기간 안 제출 중 일치(`C`) 비율이다
 - [x] 전체 기간·최근 7일·최근 30일로 현황과 목록을 같이 거른다. 처음에는 4건이고, "더보기"는 4건씩, "전체 학습 기록 보기"는 나머지를 연다

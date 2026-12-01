@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE = 'http://127.0.0.1:8000'
+const DEFAULT_API_BASE = 'http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com'
 const API_BASE_KEY = 'medlens_api_base'
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]', '::1']
 // 설정 주소 형식이 틀렸을 때 쓰는 자리 표시. 예약된 .invalid 이름이라 어떤 서버에도 닿지 않는다(잘못된 곳으로 요청이 가지 않게).
@@ -13,7 +13,7 @@ function hostApiBase() {
   return `http://${host}:8000`
 }
 
-/** 허용 형식이면 정규 origin(예: http://127.0.0.1:8000), 아니면 ''. 검사에 쓴 이 값을 그대로 실제 요청에도 쓴다. */
+/** 허용 형식이면 정규 origin(예: http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com), 아니면 ''. 검사에 쓴 이 값을 그대로 실제 요청에도 쓴다. */
 function canonicalOrigin(url) {
   const text = String(url || '').trim()
   if (!ORIGIN_FORMAT.test(text)) return ''

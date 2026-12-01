@@ -1,5 +1,5 @@
 import {API_BASE} from '../../../apiBase'
-import {buildImageUrl, sliceIndexFromImagePath} from '../../../imageBase'
+import {buildImageUrl, sliceIndexFromImagePath, studyImageUrl} from '../../../imageBase'
 
 export const STORAGE_KEY = 'medlens.review'
 
@@ -152,7 +152,7 @@ export async function fetchSavedReview(reviewIdx, userIdx) {
       abnormality_bbox: answerBox
     },
     studyIdx,
-    imageSrc: publicAssetUrl(data.image, {studyIdx, sliceIndex}),
+    imageSrc: publicAssetUrl(data.image, {studyIdx, sliceIndex}) || await studyImageUrl(studyIdx, sliceIndex),
     userRoi: userRois[0] || null,
     userRois,
     overlaySrc: '',

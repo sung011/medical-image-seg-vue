@@ -1,5 +1,5 @@
 import {API_BASE} from '../../apiBase'
-import {buildImageUrl} from '../../imageBase'
+import {buildImageUrl, studyImageUrl} from '../../imageBase'
 import {normalizeResult} from '../Medical/review/reviewModel'
 
 const NOTES_API = `${API_BASE}/learning/reviews`
@@ -76,6 +76,7 @@ export function mapNoteItem(row) {
         region: PART_REGION[part] || row.region || '',
         type: MODAL_TYPE[modal] || row.type || '',
         image: noteImageUrl(row.image_url || row.image, row.study_idx, row.slice_index),
+        sliceIndex: row.slice_index,
         userRoi,
         userRois: rois.length ? rois : (userRoi ? [userRoi] : []),
         createdAt: row.created_at || '',
@@ -147,5 +148,10 @@ export async function fetchWrongNotes(userIdx) {
         throw new Error(detail)
     }
     const rows = Array.isArray(data.items) ? data.items : []
-    return latestPerStudy(rows.map(mapNoteItem))
+    const items = latestPerStudy(rows.map(mapNoteItem))
+    await Promise.all(items.map(async (item) => {
+        if (item.image) return
+        item.image = await studyImageUrl(item.studyIdx, item.sliceIndex)
+    }))
+    return items
 }

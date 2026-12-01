@@ -1,5 +1,5 @@
 import {API_BASE} from '../../apiBase'
-import {buildImageUrl} from '../../imageBase'
+import {buildImageUrl, studyImageUrl} from '../../imageBase'
 import {normalizeResult} from '../Medical/review/reviewModel'
 
 const HISTORY_API = `${API_BASE}/learning/history`
@@ -73,6 +73,7 @@ export function mapHistoryItem(row) {
         region: row.region || '',
         type: row.type || '',
         image: historyImageUrl(row.image, row.study_idx, row.slice_index),
+        sliceIndex: row.slice_index,
         userRoi,
         userRois: rois.length ? rois : (userRoi ? [userRoi] : []),
         createdAt: row.created_at || '',
@@ -140,8 +141,13 @@ export async function fetchLearningHistory(userIdx) {
         throw new Error(detail)
     }
     const rows = Array.isArray(data.items) ? data.items : []
+    const items = rows.map(mapHistoryItem)
+    await Promise.all(items.map(async (item) => {
+        if (item.image) return
+        item.image = await studyImageUrl(item.studyIdx, item.sliceIndex)
+    }))
     return {
         totalStudies: Number(data.total_studies) || 0,
-        items: rows.map(mapHistoryItem)
+        items
     }
 }
