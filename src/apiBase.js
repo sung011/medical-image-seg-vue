@@ -8,6 +8,14 @@ const ORIGIN_FORMAT = /^https?:\/\/[^/?#@\s\\]+\/?$/i
 
 function hostApiBase() {
   if (typeof window === 'undefined' || !window.location) return ''
+  // 기본 백엔드가 원격(ELB)이면 화면을 클라우드플레어 등 다른 호스트에서 열어도 그 주소를 유지한다.
+  // 기본값이 이 PC일 때만, LAN 으로 연 화면은 그 호스트의 8000 을 쓴다.
+  try {
+    const fallbackHost = new URL(DEFAULT_API_BASE).hostname
+    if (!LOOPBACK.includes(fallbackHost)) return ''
+  } catch (e) {
+    return ''
+  }
   const host = window.location.hostname
   if (!host || LOOPBACK.includes(host)) return ''
   return `http://${host}:8000`

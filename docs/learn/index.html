@@ -198,19 +198,19 @@
       <section id="api">
         <h2>백엔드 주소</h2>
         <h3>무엇을 하나</h3>
-        <p>로그인 계정, 이벤트 팝업, 문의, 문제, 채점, 용어 요청이 같은 서버를 쓴다. 이 PC의 <code>localhost</code>에서 열면 학습 요청은 <code>http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com</code>으로 바로 가고, 로그인·마이페이지·무릎 채점은 개발 서버의 <code>/account-api</code>가 같은 주소로 넘긴다. 다른 PC에서 열면 그 호스트의 8000포트를 쓴다.</p>
+        <p>로그인 계정, 이벤트 팝업, 문의, 문제, 채점, 용어 요청이 같은 서버를 쓴다. 학습 요청은 <code>http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com</code>으로 가고, 로그인·마이페이지·무릎 채점은 같은 출처 <code>/account-api</code>가 그 주소로 넘긴다. 클라우드플레어에 올려도 화면 도메인의 8000포트를 쓰지 않는다. 계정 서버와 학습 서버 origin이 다르면 로그인 버튼이 「학습 서버 설정이 맞지 않아…」에서 멈춘다.</p>
         <h3>어느 파일인가</h3>
         <p><code>src/apiBase.js</code>의 <code>API_BASE</code>가 학습 요청 주소다. <code>vue.config.js</code>의 계정 프록시 <code>ACCOUNT_PROXY_TARGET</code>과 <code>/__api</code> 기본값도 같은 ELB다. 계정 서버와 학습 서버의 origin이 다르면 로그인을 막는다. 각 요청 파일은 경로만 이 값 뒤에 붙인다.</p>
         <h3>동작 순서</h3>
         <ol>
-          <li><code>VUE_APP_API_BASE</code>가 있으면 그 주소를 정규 origin으로 쓴다. 없으면 루프백(<code>localhost</code>, <code>127.0.0.1</code>)에서는 위의 ELB를 쓰고, 다른 호스트로 열면 <code>http://연 호스트:8000</code>이다. <code>?api=</code>와 <code>localStorage</code>의 <code>medlens_api_base</code>는 쓰지 않고, 실행 설정과 다른 저장값은 지운다.</li>
+          <li>빌드가 <code>VUE_APP_API_BASE</code>를 계정 프록시와 같은 ELB로 넣는다. 클라우드플레어 도메인으로 열어도 <code>API_BASE</code>는 그 ELB다. 기본 백엔드가 이 PC일 때만, 다른 호스트로 열면 <code>http://연 호스트:8000</code>이다. <code>?api=</code>와 <code>localStorage</code>의 <code>medlens_api_base</code>는 쓰지 않고, 실행 설정과 다른 저장값은 지운다.</li>
           <li>계정 요청은 <code>/account-api/...</code>다. 개발 서버가 <code>ACCOUNT_PROXY_TARGET</code>(기본은 같은 ELB)으로 넘긴다. 학습 요청은 <code>${API_BASE}</code> 뒤에 경로를 붙인다. 팝업은 <code>/popups</code>, 문의는 <code>/qa</code>, 문제는 <code>/learning/problem</code>, 오늘 현황은 <code>/learning/today</code>, 리뷰노트는 <code>/learning/notes</code>, 학습 기록은 <code>/learning/history</code>, 제출 이미지는 <code>/learning/review</code>, 채점은 <code>/learning/roi-grade</code>, 용어는 <code>/glossary</code>, 화면 분석은 <code>/api/v1/analyze/screen-roi</code>다.</li>
           <li>영상 파일 주소는 이 값이 아니다. <code>src/imageBase.js</code>의 <code>IMAGE_BASE</code>이고, 값은 <code>https://kr.object.ncloudstorage.com/biz02gj</code>다. 다만 무릎 시리즈 경로(<code>/knee_series/</code>)는 공개 버킷에 없어서, <code>studyIdx</code>가 있으면 <code>${API_BASE}/learning/problem/{번호}/image?slice_index=</code>로 받는다.</li>
         </ol>
         <pre><code>const DEFAULT_API_BASE = 'http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com'
 const CONFIGURED_API_BASE = String(process.env.VUE_APP_API_BASE || '').trim() || hostApiBase() || DEFAULT_API_BASE</code></pre>
         <h3>확인하는 법</h3>
-        <p><code>npm run serve</code>를 다시 켠 뒤 <code>http://localhost:8080</code>을 연다. Network에서 팝업·문제·채점은 <code>http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com/...</code>로 나가야 한다. 로그인은 <code>/account-api/login</code>으로 나가고, 개발 서버가 같은 ELB로 넘긴다. 두 주소가 다르면 로그인 화면에 학습 서버 설정 안내가 나온다. <code>192.168.x.x</code>처럼 다른 주소로 열면 그 호스트의 <code>:8000</code>으로 간다.</p>
+        <p><code>npm run build</code>로 다시 만들어 클라우드플레어에 올린 뒤 로그인 화면을 연다. 버튼을 눌러도 요청 전에 「학습 서버 설정이 맞지 않아…」가 나오면 안 된다. 로컬 <code>npm run serve</code>에서는 팝업·문제·채점이 ELB로 가고, 로그인은 <code>/account-api/login</code>으로 나간다. 클라우드플레어 정적 파일만 올리면 <code>/account-api</code> 프록시가 없으므로, 그 경로를 ELB로 넘기는 설정이 따로 있어야 로그인이 끝난다.</p>
       </section>
 
       <section id="notify">

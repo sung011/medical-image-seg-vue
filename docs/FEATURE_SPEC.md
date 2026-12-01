@@ -4,7 +4,7 @@
 
 ## 공통
 
-- [x] 백엔드 주소는 `src/apiBase.js`의 `API_BASE` 한곳이다. `VUE_APP_API_BASE`가 없으면 루프백(`localhost`, `127.0.0.1`)에서는 `http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com`을 쓰고, 다른 호스트로 열면 그 호스트의 8000포트다. `vue.config.js`의 계정 프록시 `ACCOUNT_PROXY_TARGET`과 `/__api` 기본값도 같은 주소다. 두 origin이 다르면 로그인을 막는다. `?api=`와 `localStorage` 키 `medlens_api_base`는 쓰지 않고, 실행 설정과 다른 저장값은 지운다. 팝업·문의·오늘 현황·리뷰노트·학습 기록·채점 이미지·문제·채점·용어 요청이 이 값을 붙인다
+- [x] 백엔드 주소는 `src/apiBase.js`의 `API_BASE` 한곳이다. 빌드가 `VUE_APP_API_BASE`를 계정 프록시와 같은 `http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com`으로 넣는다. 클라우드플레어처럼 화면 호스트가 달라도 `:8000`으로 바꾸지 않는다. 기본 백엔드가 이 PC일 때만, 다른 호스트로 열면 그 호스트의 8000포트다. `vue.config.js`의 계정 프록시 `ACCOUNT_PROXY_TARGET`과 `/__api` 기본값도 같은 주소다. 두 origin이 다르면 로그인을 막는다. `?api=`와 `localStorage` 키 `medlens_api_base`는 쓰지 않고, 실행 설정과 다른 저장값은 지운다. 팝업·문의·오늘 현황·리뷰노트·학습 기록·채점 이미지·문제·채점·용어 요청이 이 값을 붙인다
 - [x] 학습 `API_BASE`는 절대 주소라 `apiCredentials()`가 `same-origin`이다. 로그인·마이페이지·무릎 채점은 같은 출처 `/account-api`로 쿠키를 보낸다. 크로스 오리진에 쿠키를 붙이면 CORS `*` 때문에 요청이 실패한다. 로그아웃은 `POST /logout` 후 `medlens_user`를 지운다
 - [x] 안내 알림은 브라우저 `alert` 대신 SweetAlert2다. 호출은 `src/notify.js`의 `showMessage`만 사용한다
 - [x] `/` 는 세션이 있으면 `/main`, 없으면 소개 원페이지(`IntroPage`)다
