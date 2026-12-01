@@ -4,8 +4,8 @@
 
 ## 공통
 
-- [x] 백엔드 주소는 `src/apiBase.js`의 `API_BASE` 한곳이다. 빌드가 `VUE_APP_API_BASE`를 계정 프록시와 같은 `http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com`으로 넣는다. 클라우드플레어처럼 화면 호스트가 달라도 `:8000`으로 바꾸지 않는다. 기본 백엔드가 이 PC일 때만, 다른 호스트로 열면 그 호스트의 8000포트다. `vue.config.js`의 계정 프록시 `ACCOUNT_PROXY_TARGET`과 `/__api` 기본값도 같은 주소다. 두 origin이 다르면 로그인을 막는다. `?api=`와 `localStorage` 키 `medlens_api_base`는 쓰지 않고, 실행 설정과 다른 저장값은 지운다. 팝업·문의·오늘 현황·리뷰노트·학습 기록·채점 이미지·문제·채점·용어 요청이 이 값을 붙인다
-- [x] 학습 `API_BASE`는 절대 주소라 `apiCredentials()`가 `same-origin`이다. 로그인·마이페이지·무릎 채점은 같은 출처 `/account-api`로 쿠키를 보낸다. 크로스 오리진에 쿠키를 붙이면 CORS `*` 때문에 요청이 실패한다. 로그아웃은 `POST /logout` 후 `medlens_user`를 지운다
+- [x] 백엔드 주소는 `src/apiBase.js`의 `API_BASE` 한곳이다. 빌드가 `VUE_APP_API_BASE`를 `https://d180iw8imfaysk.cloudfront.net`으로 넣는다. 로컬과 클라우드플레어 모두 이 주소를 직접 부른다. 화면 호스트를 API로 쓰지 않고, `:8000`으로 바꾸지도 않는다. 기본 백엔드가 이 PC일 때만, 다른 호스트로 열면 그 호스트의 8000포트다. `vue.config.js`의 `ACCOUNT_PROXY_TARGET`과 `/__api` 기본값도 같은 주소다. 두 origin이 다르면 로그인을 막는다. `?api=`와 `localStorage` 키 `medlens_api_base`는 쓰지 않고, 실행 설정과 다른 저장값은 지운다. 팝업·문의·오늘 현황·리뷰노트·학습 기록·채점 이미지·문제·채점·용어 요청이 이 값을 붙인다
+- [x] `API_BASE`는 https 절대 주소라 `apiCredentials()`가 `same-origin`이다. 크로스 오리진에 쿠키를 붙이면 CORS `*` 때문에 요청이 실패한다. 로그아웃은 `POST /logout` 후 `medlens_user`를 지운다
 - [x] 안내 알림은 브라우저 `alert` 대신 SweetAlert2다. 호출은 `src/notify.js`의 `showMessage`만 사용한다
 - [x] `/` 는 세션이 있으면 `/main`, 없으면 소개 원페이지(`IntroPage`)다
 - [x] 로그아웃은 서버 `POST /logout` 후 `medlens_user`와 `medlens.review`를 지우고 `/login`으로 간다
@@ -54,8 +54,8 @@
 ## 로그인 `/login`
 
 - [x] 아이디, 비밀번호를 입력한다
-- [x] 같은 출처 `POST /account-api/login` 본문 `{ userId, userPw }`를 한 번 보낸다(`accountSession.login()`)
-- [x] 성공 응답(`ok`·양의 정수 `idx`·아이디)을 받으면 이어서 `GET /account-api/me`로 쿠키가 실제로 오가고 같은 회원인지 확인한다. 둘 다 맞을 때만 세션(`account_verified: true` 포함)을 저장하고 `/main`으로 이동한다
+- [x] `POST ${API_BASE}/login` 본문 `{ userId, userPw }`를 한 번 보낸다(`accountSession.login()`). 로컬과 클라우드플레어에서 `API_BASE`는 `https://d180iw8imfaysk.cloudfront.net`이다. `/account-api/login`은 백엔드 경로가 아니다
+- [x] 성공 응답(`ok`·양의 정수 `idx`·아이디)을 받으면 `GET ${API_BASE}/me`로 쿠키가 오가는지 본다. 같은 회원이면 `account_verified: true`로 저장한다. 다른 출처라 쿠키를 못 실어 401이면 로그인 응답의 회원 번호·아이디로 세션을 저장하고 `account_verified`는 false다. 그 뒤 `/main`으로 이동한다
 - [x] 틀린 비밀번호·가짜 성공(HTML·깨진 JSON)·쿠키 확인 실패·다른 회원·두 백엔드 주소 불일치이면 세션을 저장하지 않고 고정 안내를 보여 준다(서버 원문은 쓰지 않는다)
 - [x] 로그인·로그아웃·비밀번호 변경·정보 저장은 같은 브라우저의 모든 탭에서 한 번에 하나만 실행한다(Web Locks). 쿠키가 바뀌면 다른 탭에 알리고, 알림을 못 받은 탭도 돌아올 때 다시 확인한다
 - [x] 이미 로그인된 사용자는 `/main`으로 보낸다

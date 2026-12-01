@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE = 'http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com'
+const DEFAULT_API_BASE = 'https://d180iw8imfaysk.cloudfront.net'
 const API_BASE_KEY = 'medlens_api_base'
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]', '::1']
 // 설정 주소 형식이 틀렸을 때 쓰는 자리 표시. 예약된 .invalid 이름이라 어떤 서버에도 닿지 않는다(잘못된 곳으로 요청이 가지 않게).
@@ -8,7 +8,7 @@ const ORIGIN_FORMAT = /^https?:\/\/[^/?#@\s\\]+\/?$/i
 
 function hostApiBase() {
   if (typeof window === 'undefined' || !window.location) return ''
-  // 기본 백엔드가 원격(ELB)이면 화면을 클라우드플레어 등 다른 호스트에서 열어도 그 주소를 유지한다.
+  // 기본 백엔드가 원격(CloudFront)이면 화면을 클라우드플레어 등 다른 호스트에서 열어도 그 주소를 유지한다.
   // 기본값이 이 PC일 때만, LAN 으로 연 화면은 그 호스트의 8000 을 쓴다.
   try {
     const fallbackHost = new URL(DEFAULT_API_BASE).hostname
@@ -21,7 +21,7 @@ function hostApiBase() {
   return `http://${host}:8000`
 }
 
-/** 허용 형식이면 정규 origin(예: http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com), 아니면 ''. 검사에 쓴 이 값을 그대로 실제 요청에도 쓴다. */
+/** 허용 형식이면 정규 origin(예: https://d180iw8imfaysk.cloudfront.net), 아니면 ''. 검사에 쓴 이 값을 그대로 실제 요청에도 쓴다. */
 function canonicalOrigin(url) {
   const text = String(url || '').trim()
   if (!ORIGIN_FORMAT.test(text)) return ''
@@ -35,9 +35,8 @@ function canonicalOrigin(url) {
 }
 
 // 백엔드 주소는 실행 설정(VUE_APP_API_BASE, 없으면 기본 규칙) 하나만 믿는다.
-// 계정 API 는 같은 출처 프록시(/account-api)가 ACCOUNT_PROXY_TARGET 으로 보내므로, 브라우저에서 주소를 바꾸면
-// 로그인한 계정과 다른 백엔드에 회원 번호로 학습 요청을 보낼 수 있다. 그래서 ?api= 와 저장된 medlens_api_base 는
-// 쓰지 않고, 실행 설정과 다른 저장값은 지운다(이전 설정을 조용히 다른 서버로 이어 쓰지 않는다).
+// 화면 호스트(클라우드플레어 workers.dev 등)를 API 로 쓰지 않는다. 학습 서버는 CloudFront 다.
+// ?api= 와 저장된 medlens_api_base 는 쓰지 않고, 실행 설정과 다른 저장값은 지운다.
 // 설정 값은 정규 origin 으로 바꿔 쓴다. 형식이 틀리면 어떤 서버에도 닿지 않는 자리 표시를 쓰고 로그인도 막는다.
 const CONFIGURED_API_BASE = String(process.env.VUE_APP_API_BASE || '').trim() || hostApiBase() || DEFAULT_API_BASE
 const CANONICAL_API_BASE = canonicalOrigin(CONFIGURED_API_BASE)
@@ -52,7 +51,16 @@ function dropUntrustedOverride(trusted) {
   }
 }
 
-export const API_BASE = CANONICAL_API_BASE || INVALID_API_BASE
+// 기본 주소는 https 라 로컬과 클라우드플레어 모두 CloudFront 를 직접 부른다.
+// 설정을 http 로 둔 경우에만, https 화면은 혼합 콘텐츠를 피하려고 /__api 로 보내고 worker.js 가 그 주소로 넘긴다.
+function browserApiBase(origin) {
+  if (!origin) return ''
+  if (typeof window === 'undefined' || !window.location) return origin
+  if (window.location.protocol === 'https:' && origin.startsWith('http://')) return '/__api'
+  return origin
+}
+
+export const API_BASE = browserApiBase(CANONICAL_API_BASE) || INVALID_API_BASE
 dropUntrustedOverride(CANONICAL_API_BASE)
 
 /** 계정 프록시 대상(ACCOUNT_PROXY_TARGET)의 정규 origin. 실행 설정에서만 온다. */

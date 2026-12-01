@@ -4,7 +4,7 @@ const {createAccountProxy} = require('./devserver/accountProxy')
 // 계정 API(마이페이지·설정·로그인) 같은 출처 프록시 대상. npm run serve 에서만 쓴다.
 // 브라우저가 쓰는 백엔드(src/apiBase.js 의 API_BASE)와 같은 서버여야 한다. 다른 서버로 시험할 때만 환경값으로 바꾼다.
 // 예) ACCOUNT_PROXY_TARGET=http://127.0.0.1:8012 VUE_APP_API_BASE=http://127.0.0.1:8012 npm run serve
-const API_ORIGIN = 'http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com'
+const API_ORIGIN = 'https://d180iw8imfaysk.cloudfront.net'
 const accountProxyTarget = process.env.ACCOUNT_PROXY_TARGET || API_ORIGIN
 // 빌드에 학습 서버 주소를 박아, 클라우드플레어처럼 화면 호스트가 달라도 :8000 으로 바뀌지 않게 한다.
 if (!process.env.VUE_APP_API_BASE) process.env.VUE_APP_API_BASE = accountProxyTarget
@@ -29,7 +29,7 @@ module.exports = defineConfig({
         },
         proxy: {
             '/__api': {
-                target: 'http://brain-fast-901852402.ap-northeast-2.elb.amazonaws.com',
+                target: 'https://d180iw8imfaysk.cloudfront.net',
                 changeOrigin: true,
                 pathRewrite: {
                     '^/__api': ''

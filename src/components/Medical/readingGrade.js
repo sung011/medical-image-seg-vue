@@ -5,7 +5,7 @@ import { isAccountSession } from '../login/accountSession'
 import { normalizeResult } from './review/reviewModel'
 
 const BRAIN_MRI_API = `${API_BASE}/api/v1/analyze/brain-mri`
-/** 계정 쿠키(Path=/account-api)가 있어야 하므로 같은 출처 프록시로 보낸다. */
+/** 무릎 과제·채점은 학습 서버(API_BASE)로 보낸다. */
 const KNEE_GRADE_API = `${ACCOUNT_API_BASE}/learning/roi-grade/knee`
 const KNEE_TASK_API = `${ACCOUNT_API_BASE}/learning/knee/task`
 
@@ -83,7 +83,7 @@ export function brainMriAsGrade(data) {
 
 /** 무릎 슬라이드 채점에 필요한 problem_token·대표 장 번호를 받는다. */
 export async function fetchKneeTask(studyIdx) {
-  // 화면 세션만 있으면 일단 요청한다. 계정 쿠키(Path=/account-api)가 없으면 서버·프록시가 401을 준다.
+  // 화면 세션만 있으면 일단 요청한다. 로그인 쿠키가 없으면 서버가 401을 준다.
   // (account_verified 검사로 먼저 막으면, 헤더에 이름이 보여도 “로그인이 필요합니다”만 나와 헷갈린다.)
   const owner = getUserSession()
   if (!owner || !Number.isInteger(owner.idx) || owner.idx < 1) {

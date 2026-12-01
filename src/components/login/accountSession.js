@@ -114,7 +114,8 @@ export function takeLoginNotice() {
 
 // ── 로그인 ──────────────────────────────────────────────────────────────────────
 /**
- * 같은 출처 로그인 한 번 → 같은 출처 GET /me 로 쿠키가 실제로 오가고 같은 회원인지 확인 → 그때만 화면 세션 저장.
+ * POST ${API_BASE}/login 한 번. 쿠키가 이 화면 주소로 오면 GET /me 로 같은 회원인지 확인한다.
+ * 학습 서버가 다른 출처라 쿠키를 못 실으면, 로그인 응답의 회원 번호·아이디로 세션을 저장한다.
  * 실패하면 화면 세션을 저장하지 않는다(AccountApiError 를 던진다).
  */
 export function login(userId, userPw) {
@@ -126,7 +127,12 @@ export function login(userId, userPw) {
     try {
       me = await fetchMe()
     } catch (e) {
-      throw new AccountApiError(e && e.kind === 'forbidden' ? 'forbidden' : 'cookie')
+      if (e && e.kind === 'forbidden') throw new AccountApiError('forbidden')
+      if (e && e.kind === 'login') {
+        announceChange()
+        return saveUserSession({ ...data, account_verified: false, account_target: ACCOUNT_TARGET })
+      }
+      throw new AccountApiError('cookie')
     }
     if (me.profile.idx !== data.idx || me.profile.userId !== data.user_id) throw new AccountApiError('cookie')
     announceChange()
