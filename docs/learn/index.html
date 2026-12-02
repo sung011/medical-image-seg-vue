@@ -589,7 +589,7 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
           <li>실패하면 "로딩중" 대신 오류 문장을 보여 준다.</li>
         </ol>
         <h3>확인하는 법</h3>
-        <p>로그인한 뒤 Network에서 문제가 <code>/learning/problems</code> 다음 <code>/learning/problem/{번호}</code>로 가고, 그림은 경로가 <code>/stylesheets</code>이면 그 주소, 아니면 <code>/learning/problem/{번호}/image?slice_index=</code>여야 한다. <code>idx</code>를 붙이면 목록 요청 없이 그 번호만 연다. 뷰어 전에 "로딩중"이 보이고, 한 장이면 장 수는 1이다. <code>st_image</code>가 여러 장이면 MRI·CT 모두 슬라이더가 나온다. 장 수만큼 받은 뒤에 슬라이더가 나와야 하고, 그다음 슬라이더를 옮겨도 이미지 요청이 더 나가지 않아야 한다. 상단 "목록"은 SweetAlert2로 "케이스 목록 화면은 아직 연결 전입니다."를 띄운다. 창을 860px보다 좁히면 영상 아래에 용어 사전이 이어지고, 아래로 스크롤하면 사전과 "더 보기"가 보여야 한다. ROI·영상 툴바는 한 줄로 접혀야 한다.</p>
+        <p>로그인한 뒤 Network에서 문제가 <code>/learning/problems</code> 다음 <code>/learning/problem/{번호}</code>로 가고, 그림은 경로가 <code>/stylesheets</code>이면 그 주소, 아니면 <code>/learning/problem/{번호}/image?slice_index=</code>여야 한다. <code>idx</code>를 붙이면 목록 요청 없이 그 번호만 연다. 뷰어 전에 "로딩중"이 보이고, 한 장이면 장 수는 1이다. <code>st_image</code>가 여러 장이면 MRI·CT 모두 슬라이더가 나온다. 장 수만큼 받은 뒤에 슬라이더가 나와야 하고, 그다음 슬라이더를 옮겨도 이미지 요청이 더 나가지 않아야 한다. 상단 "목록"은 SweetAlert2로 "케이스 목록 화면은 아직 연결 전입니다."를 띄운다. 창을 860px보다 좁히면 영상·ROI 그리는 칸이 화면의 상당 부분을 차지하고, 아래에 용어 사전이 이어진다. 아래로 스크롤하면 사전과 "더 보기"가 보여야 한다. ROI·영상 툴바는 한 줄로 접혀야 한다.</p>
       </section>
 
       <section id="guide">
@@ -615,7 +615,7 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
         <h3>어느 파일인가</h3>
         <ul>
           <li><code>RoiToolbar.vue</code> — 원, 박스, 지우기, 제출 버튼. 선택 도구는 부모의 <code>tool</code>과 연결된다.</li>
-          <li><code>RoiLayer.vue</code> — 그린 도형을 이미지 위에 올린다. 그리기 중에는 기존 ROI가 클릭을 막지 않아 겹쳐 그릴 수 있다.</li>
+          <li><code>RoiLayer.vue</code> — 그린 도형을 이미지 위에 올린다. 포인터 이벤트라 마우스·모바일 터치로 모두 드래그한다. 그리기 중에는 기존 ROI가 클릭을 막지 않아 겹쳐 그릴 수 있다.</li>
           <li><code>CaseSolvingPage.vue</code> — 화면 좌표를 이미지 비율 좌표로 바꾸고, 여러 ROI면 합친 박스로 요청 본문을 만든다.</li>
           <li><code>review/ReviewResultPanel.vue</code> — 저장한 <code>userRois</code>를 리뷰 영상에 모두 그린다.</li>
         </ul>
@@ -631,7 +631,7 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
           <li>끝나면 결과와 <code>userRois</code>, 슬라이스 정보를 <code>sessionStorage</code> 키 <code>medlens.review</code>에 저장하고 <code>/medical/review</code>로 이동한다. 흉부면 응답 <code>learning_note</code>가 소견 해설이다. 리뷰의 소견 제목은 <code>classification.task</code>가 <code>thorax</code>이면 흉부 소견, <code>abdomen</code>이면 복부 장기, <code>brain-mri</code>이면 뇌 MRI, <code>knee-mri</code>이면 무릎 MRI, <code>hemorrhage</code>이면 출혈이다.</li>
         </ol>
         <h3>확인하는 법</h3>
-        <p>이미지를 불러온 뒤 제출만 누르면 SweetAlert2로 ROI 안내가 나온다. 박스를 두 개 이상 그린 뒤 제출하면 주소가 <code>/medical/review</code>로 바뀌고, 개발자 도구 <code>medlens.review</code> JSON에 <code>userRois</code> 배열이 있어야 하며 리뷰 영상에 주황 점선이 여러 개 보여야 한다. 여러 장이면 JSON에 <code>sliceIndex</code>, <code>imagePath</code>가 있어야 한다. 무릎 MRI는 9번째 장(<code>slice_index=8</code>)에서 관절 가운데를 그리면 일치, 모서리만 그리면 불일치가 나와야 한다. 문구는 뇌 CT와 같다. 일치는 "일치 병변을 잘 포함했습니다.", 부분일치는 일부만 겹친다는 문장, 불일치는 거의 겹치지 않는다는 문장이다. 요약에는 포함률(<code>recall</code>)만 보이고 ROI 정확도 칸은 없다. <code>iou</code>는 저장 JSON에만 남는다. <code>reference_bbox</code>가 일치 박스로 그려진다. 소견 목록에 ACL 점수와 판정이 있고, 반월판은 시상면 모델이 없어 평가하지 않음이 정상이다. FastAPI를 재시작하지 않으면 회원 번호 없는 미채점 응답만 받는다. 용량이 크면 오버레이 이미지 문자열은 빼고 다시 저장한다.</p>
+        <p>이미지를 불러온 뒤 제출만 누르면 SweetAlert2로 ROI 안내가 나온다. 모바일에서도 원·박스를 손가락으로 드래그해 ROI가 생겨야 한다. 박스를 두 개 이상 그린 뒤 제출하면 주소가 <code>/medical/review</code>로 바뀌고, 개발자 도구 <code>medlens.review</code> JSON에 <code>userRois</code> 배열이 있어야 하며 리뷰 영상에 주황 점선이 여러 개 보여야 한다. 여러 장이면 JSON에 <code>sliceIndex</code>, <code>imagePath</code>가 있어야 한다. 무릎 MRI는 9번째 장(<code>slice_index=8</code>)에서 관절 가운데를 그리면 일치, 모서리만 그리면 불일치가 나와야 한다. 문구는 뇌 CT와 같다. 일치는 "일치 병변을 잘 포함했습니다.", 부분일치는 일부만 겹친다는 문장, 불일치는 거의 겹치지 않는다는 문장이다. 요약에는 포함률(<code>recall</code>)만 보이고 ROI 정확도 칸은 없다. <code>iou</code>는 저장 JSON에만 남는다. <code>reference_bbox</code>가 일치 박스로 그려진다. 소견 목록에 ACL 점수와 판정이 있고, 반월판은 시상면 모델이 없어 평가하지 않음이 정상이다. FastAPI를 재시작하지 않으면 회원 번호 없는 미채점 응답만 받는다. 용량이 크면 오버레이 이미지 문자열은 빼고 다시 저장한다.</p>
       </section>
 
       <section id="glossary">

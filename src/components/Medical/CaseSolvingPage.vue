@@ -978,17 +978,17 @@ export default {
   }
 
   .viewer-panel {
-    min-height: 42vh;
-    max-height: 52vh;
+    min-height: 72vh;
+    max-height: none;
   }
 
   .xray-fill {
-    min-height: 220px;
+    min-height: 56vh;
   }
 
   .dict-fill {
     height: auto;
-    min-height: 320px;
+    min-height: 280px;
     max-height: none;
   }
 }

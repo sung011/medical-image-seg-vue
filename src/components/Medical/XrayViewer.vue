@@ -43,7 +43,10 @@
       <div
           v-if="viewMode === 'pan'"
           class="pan-layer"
-          @mousedown.prevent="onPanStart"
+          @pointerdown.prevent="onPanStart"
+          @pointermove.prevent="onPanMove"
+          @pointerup.prevent="onPanEnd"
+          @pointercancel.prevent="onPanEnd"
       />
 
       <div class="overlay-meta">
@@ -138,6 +141,7 @@ export default {
       windowL: 2048,
       viewMode: 'draw',
       panning: false,
+      panPointerId: null,
       panStart: null,
       imageError: false
     }
@@ -162,14 +166,6 @@ export default {
         filter: `brightness(${this.brightness}) contrast(${this.contrast})`
       }
     }
-  },
-  mounted() {
-    window.addEventListener('mousemove', this.onPanMove)
-    window.addEventListener('mouseup', this.onPanEnd)
-  },
-  beforeUnmount() {
-    window.removeEventListener('mousemove', this.onPanMove)
-    window.removeEventListener('mouseup', this.onPanEnd)
   },
   methods: {
     setMode(mode) {
@@ -219,21 +215,34 @@ export default {
     },
     onPanStart(event) {
       if (this.viewMode !== 'pan') return
+      if (event.pointerType === 'mouse' && event.button !== 0) return
       this.panning = true
+      this.panPointerId = event.pointerId
       this.panStart = {
         x: event.clientX - this.pan.x,
         y: event.clientY - this.pan.y
       }
+      if (event.currentTarget.setPointerCapture) {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }
     },
     onPanMove(event) {
       if (!this.panning || !this.panStart) return
+      if (this.panPointerId != null && event.pointerId !== this.panPointerId) return
       this.pan = {
         x: event.clientX - this.panStart.x,
         y: event.clientY - this.panStart.y
       }
     },
-    onPanEnd() {
+    onPanEnd(event) {
+      if (!this.panning) return
+      if (event && this.panPointerId != null && event.pointerId !== this.panPointerId) return
+      const target = event && event.currentTarget
+      if (target && target.hasPointerCapture && event && target.hasPointerCapture(event.pointerId)) {
+        target.releasePointerCapture(event.pointerId)
+      }
       this.panning = false
+      this.panPointerId = null
       this.panStart = null
     },
     emitSlice(index) {
@@ -316,6 +325,9 @@ export default {
   inset: 0;
   z-index: 3;
   cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .overlay-meta {

@@ -3,7 +3,10 @@
     ref="layer"
     class="roi-layer"
     :class="{ eraser: tool === 'eraser' }"
-    @mousedown.prevent="onMouseDown"
+    @pointerdown.prevent="onPointerDown"
+    @pointermove.prevent="onPointerMove"
+    @pointerup.prevent="onPointerUp"
+    @pointercancel.prevent="onPointerUp"
   >
     <div
       v-for="roi in rois"
@@ -11,7 +14,7 @@
       class="roi-shape"
       :class="[roi.type, { erasable: tool === 'eraser' }]"
       :style="shapeStyle(roi)"
-      @mousedown.stop.prevent="onRoiMouseDown(roi)"
+      @pointerdown.stop.prevent="onRoiPointerDown(roi, $event)"
     />
     <div
       v-if="draft"
@@ -39,17 +42,10 @@ export default {
   data() {
     return {
       drawing: false,
+      pointerId: null,
       start: null,
       draft: null
     }
-  },
-  mounted() {
-    window.addEventListener('mousemove', this.onMouseMove)
-    window.addEventListener('mouseup', this.onMouseUp)
-  },
-  beforeUnmount() {
-    window.removeEventListener('mousemove', this.onMouseMove)
-    window.removeEventListener('mouseup', this.onMouseUp)
   },
   methods: {
     shapeStyle(roi) {
@@ -71,9 +67,11 @@ export default {
         y: Math.min(100, Math.max(0, y))
       }
     },
-    onMouseDown(event) {
+    onPointerDown(event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return
       if (this.tool !== 'box' && this.tool !== 'circle') return
       this.drawing = true
+      this.pointerId = event.pointerId
       this.start = this.getPoint(event)
       this.draft = {
         type: this.tool,
@@ -82,9 +80,13 @@ export default {
         w: 0,
         h: 0
       }
+      if (event.currentTarget.setPointerCapture) {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }
     },
-    onMouseMove(event) {
+    onPointerMove(event) {
       if (!this.drawing || !this.start) return
+      if (this.pointerId != null && event.pointerId !== this.pointerId) return
       const point = this.getPoint(event)
       let x = Math.min(this.start.x, point.x)
       let y = Math.min(this.start.y, point.y)
@@ -99,9 +101,15 @@ export default {
       }
       this.draft = { ...this.draft, x, y, w, h }
     },
-    onMouseUp() {
+    onPointerUp(event) {
       if (!this.drawing) return
+      if (this.pointerId != null && event.pointerId !== this.pointerId) return
+      const target = event.currentTarget
+      if (target && target.hasPointerCapture && target.hasPointerCapture(event.pointerId)) {
+        target.releasePointerCapture(event.pointerId)
+      }
       this.drawing = false
+      this.pointerId = null
       if (this.draft && this.draft.w > 1.5 && this.draft.h > 1.5) {
         this.$emit('add-roi', {
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -115,10 +123,10 @@ export default {
       this.draft = null
       this.start = null
     },
-    onRoiMouseDown(roi) {
-      if (this.tool === 'eraser') {
-        this.$emit('remove-roi', roi.id)
-      }
+    onRoiPointerDown(roi, event) {
+      if (this.tool !== 'eraser') return
+      if (event.pointerType === 'mouse' && event.button !== 0) return
+      this.$emit('remove-roi', roi.id)
     }
   }
 }
@@ -131,6 +139,8 @@ export default {
   z-index: 2;
   cursor: crosshair;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .roi-layer.eraser {
   cursor: pointer;
@@ -148,5 +158,12 @@ export default {
 .roi-shape.erasable {
   pointer-events: auto;
   cursor: pointer;
+  touch-action: none;
+}
+
+@media (max-width: 860px) {
+  .roi-shape {
+    border-width: 3px;
+  }
 }
 </style>
