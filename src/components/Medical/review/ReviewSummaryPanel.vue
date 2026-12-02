@@ -234,7 +234,7 @@ export default {
       if (this.usingMock) {
         return [
           '출혈(ICH)과 생식세포종양(germinoma) 분류 결과를 함께 확인할 수 있습니다.',
-          '위치와 범위를 정답 표시·오버레이와 비교해 보세요.'
+          '위치와 범위를 일치 표시·오버레이와 비교해 보세요.'
         ]
       }
       if (this.readingTask === 'abdomen') {
@@ -246,7 +246,7 @@ export default {
         return lines
       }
       const lines = [
-        `${this.diseaseName}${this.topicParticle} 추정되는 이상 부위입니다. 위치와 범위를 정답 표시와 비교해 보세요.`
+        `${this.diseaseName}${this.topicParticle} 추정되는 이상 부위입니다. 위치와 범위를 일치 표시와 비교해 보세요.`
       ]
       if (this.grade.overlay_summary) lines.push(this.grade.overlay_summary)
       if (this.germinomaTitle) lines.push(this.germinomaTitle)
@@ -257,7 +257,7 @@ export default {
         return [
           '출혈 (ICH): 지주막하출혈 82%, 두개내출혈 81%',
           'Germinoma: 생식세포종양 36%',
-          '정답 오버레이와 선택한 ROI 범위를 비교해 보세요.'
+          '일치 오버레이와 선택한 ROI 범위를 비교해 보세요.'
         ]
       }
       const lines = []

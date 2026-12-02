@@ -86,4 +86,10 @@ export default {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: 480px) {
+  .select-block__grid--regions {
+    gap: 8px;
+  }
+}
 </style>

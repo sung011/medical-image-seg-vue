@@ -589,4 +589,10 @@ export default {
     padding: 20px 16px 32px;
   }
 }
+
+@media (max-width: 480px) {
+  .settings__inner {
+    padding: 14px 12px 28px;
+  }
+}
 </style>

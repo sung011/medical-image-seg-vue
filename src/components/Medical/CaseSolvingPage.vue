@@ -951,7 +951,45 @@ export default {
 
 .dict-fill {
   align-self: stretch;
-  max-height: none;
+  min-height: 0;
   height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .case-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .content {
+    flex: none;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    overflow: visible;
+    padding: 10px 12px 16px;
+    gap: 12px;
+  }
+
+  .viewer-col {
+    min-height: 0;
+  }
+
+  .viewer-panel {
+    min-height: 42vh;
+    max-height: 52vh;
+  }
+
+  .xray-fill {
+    min-height: 220px;
+  }
+
+  .dict-fill {
+    height: auto;
+    min-height: 320px;
+    max-height: none;
+  }
 }
 </style>

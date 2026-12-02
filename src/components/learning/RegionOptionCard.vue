@@ -42,6 +42,8 @@ export default {
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
   padding: 22px 12px 18px;
   border: 1.5px solid #e2eaf1;
   border-radius: 14px;
@@ -51,6 +53,7 @@ export default {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   height: 250px;
   justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 .region-card:hover {
@@ -77,12 +80,22 @@ export default {
 }
 
 .region-card__illust {
-  //width: 96px;
-  width: 165px;
-  //height: 96px;
+  width: min(165px, 100%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .region-card {
+    height: auto;
+    min-height: 180px;
+    padding: 16px 10px 14px;
+  }
+
+  .region-card__illust {
+    width: min(120px, 100%);
+  }
 }
 
 .region-card__img {

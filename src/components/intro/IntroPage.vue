@@ -83,7 +83,7 @@
                       </svg>
                     </span>
                     <h3>채점 확인</h3>
-                    <p>AI가 정답과 비교해 포함률·피드백을 바로 보여 줍니다.</p>
+                    <p>AI가 일치 영역과 비교해 포함률·피드백을 바로 보여 줍니다.</p>
                   </li>
                 </ol>
               </div>
@@ -224,7 +224,7 @@ export default {
         },
         {
           title: 'ROI',
-          desc: '관심 영역을 원·박스로 표시하고 정답과 바로 비교합니다.',
+          desc: '관심 영역을 원·박스로 표시하고 일치 영역과 바로 비교합니다.',
           image: '/learning/modality-CT.png',
           icon: 'target',
           cta: '자세히 보기',
@@ -266,7 +266,7 @@ export default {
         },
         {
           q: '채점은 어떻게 이뤄지나요?',
-          a: '영상 위에 ROI를 그린 뒤 제출하면 서버가 정답 영역과 비교해 일치·부분일치·불일치와 포함률을 보여 줍니다.'
+          a: '영상 위에 ROI를 그린 뒤 제출하면 서버가 일치 영역과 비교해 일치·부분일치·불일치와 포함률을 보여 줍니다.'
         }
       ]
     }
@@ -804,6 +804,35 @@ export default {
 
 .intro__footer-links a:hover {
   color: var(--navy);
+}
+
+@media (max-width: 767px) {
+  .intro__header-inner {
+    padding: 12px 16px;
+  }
+
+  .section-inner {
+    padding: 0 16px;
+  }
+
+  .hero__inner {
+    padding: 0 16px 8px;
+    gap: 24px;
+  }
+
+  .hero__title {
+    font-size: clamp(34px, 11vw, 48px);
+  }
+
+  .hero__note {
+    margin-left: 6px;
+  }
+
+  .intro__login {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
 }
 
 @media (min-width: 768px) {

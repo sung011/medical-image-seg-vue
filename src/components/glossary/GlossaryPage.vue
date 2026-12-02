@@ -711,4 +711,17 @@ h1 span,
     overflow: auto;
   }
 }
+
+@media (max-width: 480px) {
+  .glossary-page {
+    padding: 10px;
+  }
+
+  .filters,
+  .list-panel,
+  .detail,
+  .reading-body {
+    padding: 12px;
+  }
+}
 </style>

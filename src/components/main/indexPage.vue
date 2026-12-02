@@ -301,10 +301,19 @@ export default {
 }
 
 @media (max-width: 800px) {
+  .main-page__inner {
+    padding: 8px 16px 40px;
+  }
+
   .hero {
     flex-direction: column;
     align-items: stretch;
     padding: 28px 24px;
+    margin-top: 16px;
+  }
+
+  .hero__title {
+    font-size: 22px;
   }
 
   .hero__illust {
@@ -317,8 +326,30 @@ export default {
     grid-template-columns: 1fr 1fr;
   }
 
+  .status {
+    padding: 20px 16px;
+  }
+
   .status__grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-page__inner {
+    padding: 8px 12px 32px;
+  }
+
+  .hero {
+    padding: 22px 16px;
+  }
+
+  .nav-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-card {
+    padding: 18px 16px;
   }
 }
 </style>

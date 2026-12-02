@@ -319,4 +319,22 @@ export default {
 .inquiry__send:not(:disabled):hover {
   background: #0f7f88;
 }
+
+@media (max-width: 480px) {
+  .inquiry {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .inquiry__card {
+    width: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .inquiry__log {
+    min-height: 0;
+  }
+}
 </style>

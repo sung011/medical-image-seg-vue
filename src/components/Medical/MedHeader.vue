@@ -379,7 +379,11 @@ export default {
 
 @media (max-width: 720px) {
   .med-header {
-    padding: 0 14px;
+    height: auto;
+    min-height: 56px;
+    padding: 8px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .meta {
@@ -388,6 +392,14 @@ export default {
 
   .guide-btn span {
     display: none;
+  }
+
+  .guide-panel {
+    width: min(280px, calc(100vw - 32px));
+  }
+
+  .med-header__right {
+    margin-left: auto;
   }
 }
 </style>

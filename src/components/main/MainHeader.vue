@@ -242,6 +242,12 @@ export default {
     margin-left: 0;
     gap: 18px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .main-header__nav::-webkit-scrollbar {
+    display: none;
   }
 
   .main-header__user {
@@ -250,6 +256,20 @@ export default {
 
   .main-header__user-name {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header_main {
+    padding: 6px 10px;
+  }
+
+  .main-header__nav {
+    gap: 14px;
+  }
+
+  .main-header__link {
+    font-size: 14px;
   }
 }
 </style>

@@ -402,4 +402,21 @@ export default {
   color: #e2e8f0;
   background: rgba(15, 23, 42, 0.75);
 }
+
+@media (max-width: 720px) {
+  .viewport {
+    border-radius: 0;
+  }
+
+  .overlay-meta {
+    left: 8px;
+    bottom: 52px;
+  }
+
+  .slice-bar {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+  }
+}
 </style>

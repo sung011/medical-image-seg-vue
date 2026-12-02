@@ -1045,11 +1045,25 @@ button.is-loading::after {
   .analyze-main {
     grid-template-columns: 1fr;
     overflow: visible;
+    padding: 12px;
+    gap: 12px;
   }
 
   .panel {
     min-height: 55vh;
-    max-height: 55vh;
+    max-height: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .analyze-main {
+    padding: 10px;
+  }
+
+  .panel {
+    padding: 12px;
+    border-radius: 12px;
+    min-height: 48vh;
   }
 }
 </style>

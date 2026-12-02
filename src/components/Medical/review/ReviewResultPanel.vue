@@ -45,7 +45,7 @@
             </li>
             <li>
               <span class="swatch answer"></span>
-              정답 병변
+              일치 병변
             </li>
           </ul>
         </template>
@@ -141,7 +141,7 @@ export default {
     },
     feedbackText() {
       if (this.usingMock) {
-        return '정답 병변을 부분적으로 포함했으나 범위가 정답보다 넓습니다. 정상 폐실질 및 심 음영을 확인해주세요.'
+        return '일치 병변을 부분적으로 포함했으나 범위가 일치 영역보다 넓습니다. 정상 폐실질 및 심 음영을 확인해주세요.'
       }
       const task = this.grade.classification && this.grade.classification.task
       const graded = isGradedResult(this.grade.result)
@@ -157,12 +157,12 @@ export default {
       }
       const sliceHint = this.sliceLabel ? ` (${this.sliceLabel})` : ''
       if (formatResult(this.grade.result) === '일치') {
-        return `정답 병변을 잘 포함했습니다. 선택한 범위가 실제 이상 부위와 대체로 일치합니다.${sliceHint}`
+        return `일치 병변을 잘 포함했습니다. 선택한 범위가 실제 이상 부위와 대체로 일치합니다.${sliceHint}`
       }
       if (formatResult(this.grade.result) === '부분일치') {
-        return `정답 병변을 부분적으로 포함했으나 범위가 정답과 완전히 같지는 않습니다. 색칠된 위치와 비교해 보세요.${sliceHint}`
+        return `일치 병변을 부분적으로 포함했으나 범위가 일치 영역과 완전히 같지는 않습니다. 색칠된 위치와 비교해 보세요.${sliceHint}`
       }
-      return `선택한 영역이 정답 병변과 거의 겹치지 않습니다. 색칠된 정답 위치를 다시 확인해 주세요.${sliceHint}`
+      return `선택한 영역이 일치 병변과 거의 겹치지 않습니다. 색칠된 일치 위치를 다시 확인해 주세요.${sliceHint}`
     },
     kneeFindings() {
       if (!this.grade.classification || this.grade.classification.task !== 'knee-mri') return []

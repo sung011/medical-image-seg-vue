@@ -163,7 +163,7 @@ function countOrNull(v) {
   return v === null || count(v)
 }
 
-/** 정답률은 정답 수/전체 문제 수(소수 첫째 자리)와 일치해야 한다. 서버 값끼리 모순이면 화면은 그리지 않는다. */
+/** 일치률은 일치 수/전체 문제 수(소수 첫째 자리)와 같아야 한다. 서버 값끼리 모순이면 화면은 그리지 않는다. */
 function rateMatches(rate, correct, total) {
   if (total === 0) return rate === null
   return typeof rate === 'number' && Math.abs(rate - (correct * 100) / total) <= 0.0500001

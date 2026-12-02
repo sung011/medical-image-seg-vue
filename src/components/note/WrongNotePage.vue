@@ -422,11 +422,12 @@ export default {
   }
 
   .note-page__main {
-    padding: 20px 16px 32px;
+    padding: 16px 12px 32px;
   }
 
   .note-page__panel {
     padding: 20px 16px;
+    border-radius: 14px;
   }
 
   .note-toolbar {
@@ -436,6 +437,16 @@ export default {
 
   .note-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .note-page__main {
+    padding: 12px 10px 28px;
+  }
+
+  .note-page__panel {
+    padding: 16px 12px;
   }
 }
 </style>

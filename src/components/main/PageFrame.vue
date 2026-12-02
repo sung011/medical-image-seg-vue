@@ -56,4 +56,18 @@ export default {
   display: flex;
   flex-direction: column;
 }
+
+@media (max-width: 860px) {
+  .page-frame--fill {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .page-frame--fill .page-frame__body {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+}
 </style>

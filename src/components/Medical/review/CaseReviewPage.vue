@@ -234,13 +234,25 @@ export default {
   max-height: none;
 }
 @media (max-width: 860px) {
-  .content {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    overflow: auto;
+  .review-page {
+    height: auto;
+    overflow: visible;
   }
+
+  .content {
+    flex: none;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    overflow: visible;
+    padding: 10px 12px 16px;
+    gap: 12px;
+  }
+
   .side-fill {
     height: auto;
+    min-height: 280px;
+    max-height: 70vh;
   }
 }
 </style>

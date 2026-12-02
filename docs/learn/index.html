@@ -137,6 +137,7 @@
       <a href="#roi">ROI와 채점</a>
       <a href="#glossary">용어 사전</a>
       <a href="#review">채점 리뷰</a>
+      <a href="#responsive">반응형 레이아웃</a>
       <a href="#todo">아직 안 된 것</a>
     </nav>
     <main>
@@ -510,7 +511,7 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
       <section id="mypage">
         <h2>마이페이지와 설정</h2>
         <h3>무엇을 하나</h3>
-        <p>로그인한 사용자가 헤더 "마이페이지"로 자기 프로필, 학습 통계(연속 학습일·푼 문제·정답률·최근 7일·부위별), 최근 저장된 제출 5건을 본다. "설정 보기"에서 이름·학교·전공을 고치고 비밀번호를 바꾼다. 숫자는 모두 서버가 계산한 본인 기록이다.</p>
+        <p>로그인한 사용자가 헤더 "마이페이지"로 자기 프로필, 학습 통계(연속 학습일·푼 문제·일치률·최근 7일·부위별), 최근 저장된 제출 5건을 본다. "설정 보기"에서 이름·학교·전공을 고치고 비밀번호를 바꾼다. 숫자는 모두 서버가 계산한 본인 기록이다.</p>
         <h3>어느 파일인가</h3>
         <ul>
           <li><code>src/components/account/MyPage.vue</code> — 마이페이지. 프로필과 통계를 따로 불러서, 통계만 실패해도 프로필은 보인다.</li>
@@ -581,14 +582,14 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
         <h3>동작 순서</h3>
         <ol>
           <li>쿼리에서 <code>region</code>, <code>type</code>을 읽고 없으면 <code>brain</code>, <code>CT</code>를 쓴다. <code>idx</code>가 있으면 그 문제 번호다.</li>
-          <li><code>idx</code>가 없으면 <code>GET ${API_BASE}/learning/problems?st_part=&amp;st_modal=</code>를 호출한다. 세션 <code>idx</code>가 있으면 <code>user_idx</code>도 붙인다. 목록에서 <code>solved</code>가 아닌 첫 문제를 고른다. 없으면 "풀 수 있는 새 문제가 없습니다."다. 정답 병명은 이 목록에 없다.</li>
-          <li>고른 번호 또는 주소의 <code>idx</code>로 <code>GET ${API_BASE}/learning/problem/{번호}</code>를 호출한다. 응답 <code>problem</code>에도 정답 병명은 없다. 삭제·비활성 문제면 404다.</li>
+          <li><code>idx</code>가 없으면 <code>GET ${API_BASE}/learning/problems?st_part=&amp;st_modal=</code>를 호출한다. 세션 <code>idx</code>가 있으면 <code>user_idx</code>도 붙인다. 목록에서 <code>solved</code>가 아닌 첫 문제를 고른다. 없으면 "풀 수 있는 새 문제가 없습니다."다. 채점용 병명은 이 목록에 없다.</li>
+          <li>고른 번호 또는 주소의 <code>idx</code>로 <code>GET ${API_BASE}/learning/problem/{번호}</code>를 호출한다. 응답 <code>problem</code>에도 채점용 병명은 없다. 삭제·비활성 문제면 404다.</li>
           <li><code>problem.st_image</code>가 경로 배열이면 장 수만큼 쓰고, 한 개면 그 장만 쓴다. MRI·CT 모두 같다.</li>
           <li>뷰어를 열기 전에 쓸 장을 모두 받는다. <code>st_image</code>가 <code>/stylesheets</code>로 시작하면 그 경로를 한꺼번에 받는다. 개발 서버는 이 경로를 저장소로 넘겨 문제 API보다 빨리 온다. 그 경로가 실패하면 장마다 <code>GET ${API_BASE}/learning/problem/{번호}/image?slice_index=</code>를 최대 6개씩 받는다. <code>slice_index</code>는 0부터다. 한 장이라도 없으면 뷰어 대신 돌아가는 표시, "로딩중", 받은 장 수(예: 3 / 13)를 보여 준다. 초로 세어 끄지 않고, 전부 받은 뒤에만 없어진다. 다 받으면 0번 장을 보여주고, 그 문제를 보는 동안 받은 장을 캐시에 둔다. 여러 장이면 슬라이더가 나오고, 옮겨도 그 장 요청은 다시 나가지 않는다. 슬라이스를 바꾸면 ROI는 지운다. 제출할 경로는 <code>st_image</code>의 그 장 경로다.</li>
           <li>실패하면 "로딩중" 대신 오류 문장을 보여 준다.</li>
         </ol>
         <h3>확인하는 법</h3>
-        <p>로그인한 뒤 Network에서 문제가 <code>/learning/problems</code> 다음 <code>/learning/problem/{번호}</code>로 가고, 그림은 경로가 <code>/stylesheets</code>이면 그 주소, 아니면 <code>/learning/problem/{번호}/image?slice_index=</code>여야 한다. <code>idx</code>를 붙이면 목록 요청 없이 그 번호만 연다. 뷰어 전에 "로딩중"이 보이고, 한 장이면 장 수는 1이다. <code>st_image</code>가 여러 장이면 MRI·CT 모두 슬라이더가 나온다. 장 수만큼 받은 뒤에 슬라이더가 나와야 하고, 그다음 슬라이더를 옮겨도 이미지 요청이 더 나가지 않아야 한다. 상단 "목록"은 SweetAlert2로 "케이스 목록 화면은 아직 연결 전입니다."를 띄운다.</p>
+        <p>로그인한 뒤 Network에서 문제가 <code>/learning/problems</code> 다음 <code>/learning/problem/{번호}</code>로 가고, 그림은 경로가 <code>/stylesheets</code>이면 그 주소, 아니면 <code>/learning/problem/{번호}/image?slice_index=</code>여야 한다. <code>idx</code>를 붙이면 목록 요청 없이 그 번호만 연다. 뷰어 전에 "로딩중"이 보이고, 한 장이면 장 수는 1이다. <code>st_image</code>가 여러 장이면 MRI·CT 모두 슬라이더가 나온다. 장 수만큼 받은 뒤에 슬라이더가 나와야 하고, 그다음 슬라이더를 옮겨도 이미지 요청이 더 나가지 않아야 한다. 상단 "목록"은 SweetAlert2로 "케이스 목록 화면은 아직 연결 전입니다."를 띄운다. 창을 860px보다 좁히면 영상 아래에 용어 사전이 이어지고, 아래로 스크롤하면 사전과 "더 보기"가 보여야 한다. ROI·영상 툴바는 한 줄로 접혀야 한다.</p>
       </section>
 
       <section id="guide">
@@ -626,11 +627,11 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
           <li>원은 중심 <code>cx</code>, <code>cy</code>와 <code>radius</code>로, 박스는 <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code>로 <code>FormData</code>에 넣는다. 이미지 파일도 함께 보낸다.</li>
           <li>여러 장이면 <code>slice_index</code>(0부터)와 현재 슬라이스 <code>image_path</code>를 추가로 넣는다. 한 장이면 이 두 필드를 보내지 않는다.</li>
           <li>부위와 영상 종류로 판독 주소를 고른다. 뇌 CT·흉부 X-ray·복부 CT는 <code>POST ${API_BASE}/learning/roi-grade</code>다. 흉부는 흉부 모델, 복부(<code>st_part=3</code>)는 복부 장기 검출 모델로 채점한다. 응답 <code>recall</code>은 포함률, <code>iou</code>는 ROI 정확도, <code>classification.task</code>는 <code>abdomen</code>이다. 뇌 MRI는 <code>POST ${API_BASE}/api/v1/analyze/brain-mri</code>로 PNG/JPEG 한 장을 판독하고, 뇌 CT 출혈 모델은 쓰지 않는다. 무릎 MRI는 문제를 열 때 <code>fetchKneeTask</code>로 <code>GET /account-api/learning/knee/task?study_idx=</code>에서 <code>problem_token</code>을 받고(로그인 쿠키가 <code>/account-api</code>에만 있으므로), 영상은 0번 장부터 연다. 제출은 현재 장 <code>slice_index</code>(0부터)와 <code>problem_token</code>을 <code>POST /account-api/learning/roi-grade/knee</code>로 보낸다. 서버는 범위 안의 어느 장이든 승인된 기준 ROI(정규화 좌표)로 채점한다. 토큰이 없으면 <code>token_invalid</code>다.</li>
-          <li><code>readingGrade.js</code>의 <code>kneeAsGrade</code>는 <code>reading.findings</code>가 있으면 <code>result</code>를 <code>normalizeResult</code>로 일치·부분일치·불일치로 맞춘다. 그 배지를 쓴다. <code>iou</code>는 정확도, <code>recall</code>은 포함률, <code>reference_bbox</code>는 <code>abnormality_bbox</code>로 넘겨 정답 박스를 그린다. <code>overlay_summary</code>는 <code>reading.summary</code>다. <code>reading</code>이 없을 때만 미채점 분기를 쓴다.</li>
+          <li><code>readingGrade.js</code>의 <code>kneeAsGrade</code>는 <code>reading.findings</code>가 있으면 <code>result</code>를 <code>normalizeResult</code>로 일치·부분일치·불일치로 맞춘다. 그 배지를 쓴다. <code>iou</code>는 정확도, <code>recall</code>은 포함률, <code>reference_bbox</code>는 <code>abnormality_bbox</code>로 넘겨 일치 박스를 그린다. <code>overlay_summary</code>는 <code>reading.summary</code>다. <code>reading</code>이 없을 때만 미채점 분기를 쓴다.</li>
           <li>끝나면 결과와 <code>userRois</code>, 슬라이스 정보를 <code>sessionStorage</code> 키 <code>medlens.review</code>에 저장하고 <code>/medical/review</code>로 이동한다. 흉부면 응답 <code>learning_note</code>가 소견 해설이다. 리뷰의 소견 제목은 <code>classification.task</code>가 <code>thorax</code>이면 흉부 소견, <code>abdomen</code>이면 복부 장기, <code>brain-mri</code>이면 뇌 MRI, <code>knee-mri</code>이면 무릎 MRI, <code>hemorrhage</code>이면 출혈이다.</li>
         </ol>
         <h3>확인하는 법</h3>
-        <p>이미지를 불러온 뒤 제출만 누르면 SweetAlert2로 ROI 안내가 나온다. 박스를 두 개 이상 그린 뒤 제출하면 주소가 <code>/medical/review</code>로 바뀌고, 개발자 도구 <code>medlens.review</code> JSON에 <code>userRois</code> 배열이 있어야 하며 리뷰 영상에 주황 점선이 여러 개 보여야 한다. 여러 장이면 JSON에 <code>sliceIndex</code>, <code>imagePath</code>가 있어야 한다. 무릎 MRI는 9번째 장(<code>slice_index=8</code>)에서 관절 가운데를 그리면 일치, 모서리만 그리면 불일치가 나와야 한다. 문구는 뇌 CT와 같다. 일치는 "정답 병변을 잘 포함했습니다.", 부분일치는 일부만 겹친다는 문장, 불일치는 거의 겹치지 않는다는 문장이다. 요약에는 포함률(<code>recall</code>)만 보이고 ROI 정확도 칸은 없다. <code>iou</code>는 저장 JSON에만 남는다. <code>reference_bbox</code>가 정답 박스로 그려진다. 소견 목록에 ACL 점수와 판정이 있고, 반월판은 시상면 모델이 없어 평가하지 않음이 정상이다. FastAPI를 재시작하지 않으면 회원 번호 없는 미채점 응답만 받는다. 용량이 크면 오버레이 이미지 문자열은 빼고 다시 저장한다.</p>
+        <p>이미지를 불러온 뒤 제출만 누르면 SweetAlert2로 ROI 안내가 나온다. 박스를 두 개 이상 그린 뒤 제출하면 주소가 <code>/medical/review</code>로 바뀌고, 개발자 도구 <code>medlens.review</code> JSON에 <code>userRois</code> 배열이 있어야 하며 리뷰 영상에 주황 점선이 여러 개 보여야 한다. 여러 장이면 JSON에 <code>sliceIndex</code>, <code>imagePath</code>가 있어야 한다. 무릎 MRI는 9번째 장(<code>slice_index=8</code>)에서 관절 가운데를 그리면 일치, 모서리만 그리면 불일치가 나와야 한다. 문구는 뇌 CT와 같다. 일치는 "일치 병변을 잘 포함했습니다.", 부분일치는 일부만 겹친다는 문장, 불일치는 거의 겹치지 않는다는 문장이다. 요약에는 포함률(<code>recall</code>)만 보이고 ROI 정확도 칸은 없다. <code>iou</code>는 저장 JSON에만 남는다. <code>reference_bbox</code>가 일치 박스로 그려진다. 소견 목록에 ACL 점수와 판정이 있고, 반월판은 시상면 모델이 없어 평가하지 않음이 정상이다. FastAPI를 재시작하지 않으면 회원 번호 없는 미채점 응답만 받는다. 용량이 크면 오버레이 이미지 문자열은 빼고 다시 저장한다.</p>
       </section>
 
       <section id="glossary">
@@ -645,7 +646,7 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
         </ul>
         <h3>동작 순서</h3>
         <ol>
-          <li>풀이 화면이 열리면 <code>TermDictionary</code>가 주소 부위의 한글 이름으로 <code>GET ${API_BASE}/glossary/search?q=</code>를 한 번 호출한다. 이름이나 설명에 뇌·심장·폐·흉부·복부·무릎이 있으면 위 버튼과 카드 아래에 그 부위를 보여 준다. 버튼을 누르면 받은 목록 안에서만 거르고, 다시 요청하지 않는다. 검색칸에 글자를 넣으면 약 0.3초 뒤 그 글자만 <code>q</code>로 같은 주소를 다시 호출한다. 항목은 한글 이름 옆에 영어 이름을 괄호로 붙이고, 한글 설명 아래에 영어 설명을 둔다.</li>
+          <li>풀이 화면이 열리면 <code>TermDictionary</code>가 주소 부위의 한글 이름으로 <code>GET ${API_BASE}/glossary/search?q=</code>를 한 번 호출한다. 이름이나 설명에 뇌·심장·폐·흉부·복부·무릎이 있으면 위 버튼과 카드 아래에 그 부위를 보여 준다. 버튼을 누르면 받은 목록 안에서만 거르고, 다시 요청하지 않는다. 검색칸에 글자를 넣으면 약 0.3초 뒤 그 글자만 <code>q</code>로 같은 주소를 다시 호출한다. 항목은 한글 이름 옆에 영어 이름을 괄호로 붙이고, 한글 설명 아래에 영어 설명을 둔다. 처음에는 5개만 그리고, 더 있으면 "더 보기 N / 전체"로 5개씩 늘린다. 설명은 두 줄로 줄이고 사전 칸 안에서만 스크롤한다. 검색·필터·주소가 바뀌면 다시 5개부터다.</li>
           <li>서버가 배열 문자열로 준 값은 <code>parsePgArray</code>로 풀어 화면에 쓴다.</li>
           <li>헤더와 같이 부위 코드 <code>brain</code>, <code>chest</code>, <code>abdomen</code>, <code>knee</code>를 한글 라벨로 바꾼다.</li>
           <li><code>/glossary</code>가 열리면 <code>GET ${API_BASE}/glossary/search</code>를 호출한다. 실패하면 오류 문장을 보여 준다.</li>
@@ -653,13 +654,13 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
           <li>관련 용어는 같은 분류 태그의 다른 항목이다. 설명 아래에 학습 화면으로 가는 버튼은 없다.</li>
         </ol>
         <h3>확인하는 법</h3>
-        <p>풀이 화면 오른쪽 사전 요청은 <code>/glossary/search</code>뿐이어야 한다. 뇌 CT를 열면 <code>q=뇌</code>다. 폐 버튼을 눌러도 새 요청은 없고, 설명에 폐가 있는 항목만 남아야 한다. 검색어를 넣으면 <code>q</code>는 그 검색어만이다. 목록이 비거나 오류면 용어 API만 따로 의심하면 된다. 왼쪽 영상이 보여도 용어 요청은 따로 실패할 수 있다. 오른쪽 칸은 300px에서 360px이고 영상은 그 옆의 남은 가로여야 한다. 용어가 많으면 오른쪽 칸 안에서 스크롤하고, 영상 높이를 늘리지 않아야 한다. 헤더 "용어 사전"은 <code>/glossary</code>다. "세 칸", "목록과 본문", "카드"를 누르면 주소의 <code>view</code>가 바뀌고 배치가 달라져야 한다. 카드 화면은 검색 칸이 격자 왼쪽에 있어야 한다. 처음 요청은 <code>/glossary/search</code>이고, 검색어를 넣으면 <code>/glossary/search?q=</code>가 가야 한다. 부위의 뇌를 누르면 <code>q</code>가 <code>뇌</code>인 같은 주소로 다시 가야 하고, 목록이 그 결과로 바뀌어야 한다. "용어"는 한글·영어 이름만, "증상"은 한글·영어 설명만 남겨야 한다. 항목은 한글 이름 옆에 영어 이름이 괄호로 보이고, 한글 설명 아래에 영어 설명이 있어야 한다. 용어를 고르면 설명과 관련 용어가 보이고, "이 부위로 학습하기"는 없어야 한다. 세션이 없으면 로그인 화면으로 간다.</p>
+        <p>풀이 화면 오른쪽 사전 요청은 <code>/glossary/search</code>뿐이어야 한다. 뇌 CT를 열면 <code>q=뇌</code>다. 폐 버튼을 눌러도 새 요청은 없고, 설명에 폐가 있는 항목만 남아야 한다. 검색어를 넣으면 <code>q</code>는 그 검색어만이다. 목록이 비거나 오류면 용어 API만 따로 의심하면 된다. 왼쪽 영상이 보여도 용어 요청은 따로 실패할 수 있다. 오른쪽 칸은 300px에서 360px이고 영상은 그 옆의 남은 가로여야 한다. 용어가 많으면 처음 5개만 보이고 "더 보기"로 늘어나며, 설명은 짧게 줄이고 사전 칸 안에서만 스크롤하며 영상 높이를 늘리지 않아야 한다. 헤더 "용어 사전"은 <code>/glossary</code>다. "세 칸", "목록과 본문", "카드"를 누르면 주소의 <code>view</code>가 바뀌고 배치가 달라져야 한다. 카드 화면은 검색 칸이 격자 왼쪽에 있어야 한다. 처음 요청은 <code>/glossary/search</code>이고, 검색어를 넣으면 <code>/glossary/search?q=</code>가 가야 한다. 부위의 뇌를 누르면 <code>q</code>가 <code>뇌</code>인 같은 주소로 다시 가야 하고, 목록이 그 결과로 바뀌어야 한다. "용어"는 한글·영어 이름만, "증상"은 한글·영어 설명만 남겨야 한다. 항목은 한글 이름 옆에 영어 이름이 괄호로 보이고, 한글 설명 아래에 영어 설명이 있어야 한다. 용어를 고르면 설명과 관련 용어가 보이고, "이 부위로 학습하기"는 없어야 한다. 세션이 없으면 로그인 화면으로 간다.</p>
       </section>
 
       <section id="review">
         <h2>채점 리뷰</h2>
         <h3>무엇을 하나</h3>
-        <p>방금 제출한 영상, 내가 그린 영역(여러 개면 모두), 서버 오버레이, 정답 여부를 보여 준다. 배치는 풀이 화면과 같다. 위 정보 줄에 판정과 다음 문제·풀이완료가 있고, 오른쪽 요약은 300px에서 360px, 영상은 남은 가로다. 영상 왼쪽에는 풀이와 같은 확대, 축소, 기본크기, 팬, 밝기, 리셋이 있다. 학습 기록에서 들어온 주소에 <code>review</code>가 있으면 그 제출 번호의 채점 이미지를 다시 보여 준다. 요약에는 추정 병명, 포함률, 출혈(ICH) 확률과 생식세포종양(germinoma) 확률을 보여 준다. ROI 정확도 칸은 없다. 여러 장에서 제출했으면 몇 번째 슬라이스를 냈는지도 보여 준다. 저장이 없으면 연습용 목업을 보여 준다.</p>
+        <p>방금 제출한 영상, 내가 그린 영역(여러 개면 모두), 서버 오버레이, 일치 여부를 보여 준다. 배치는 풀이 화면과 같다. 위 정보 줄에 판정과 다음 문제·풀이완료가 있고, 오른쪽 요약은 300px에서 360px, 영상은 남은 가로다. 영상 왼쪽에는 풀이와 같은 확대, 축소, 기본크기, 팬, 밝기, 리셋이 있다. 학습 기록에서 들어온 주소에 <code>review</code>가 있으면 그 제출 번호의 채점 이미지를 다시 보여 준다. 요약에는 추정 병명, 포함률, 출혈(ICH) 확률과 생식세포종양(germinoma) 확률을 보여 준다. ROI 정확도 칸은 없다. 여러 장에서 제출했으면 몇 번째 슬라이스를 냈는지도 보여 준다. 저장이 없으면 연습용 목업을 보여 준다.</p>
         <h3>어느 파일인가</h3>
         <ul>
           <li><code>CaseReviewPage.vue</code> — 저장값을 읽어 두 패널에 넘긴다. "다음 문제 가져오기", 학습 기록에서 온 "다시 제출", "풀이완료"도 여기 둔다. 헤더는 홈과 같은 <code>MainHeader</code>다.</li>
@@ -675,9 +676,9 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
           <li><code>mounted</code>에서 <code>review</code>가 없을 때만 <code>medlens.review</code>를 읽는다. <code>gradeResult</code>가 없으면 목업을 유지한다.</li>
           <li>있으면 목업 표시를 끄고 저장한 채점, 이미지 경로(<code>imagePath</code>·<code>studyIdx</code>·<code>sliceIndex</code>), 사용자 ROI, 오버레이, <code>sliceTotal</code>을 쓴다. 무릎 경로도 위와 같이 문제 API 이미지로 연다.</li>
           <li>요약의 "병명 해설"은 <code>gradeResult.learning_note</code>가 있으면 그 이름, 요약, 영상 소견, 함정을 보여 준다. "주요 영상 소견" 제목은 <code>classification.task</code>를 따른다. <code>hemorrhage</code>만 출혈(ICH)과 Germinoma 막대이고, <code>thorax</code>는 흉부 소견, <code>abdomen</code>은 복부 장기, <code>brain-mri</code>는 뇌 MRI, <code>knee-mri</code>는 무릎 MRI다. <code>germinoma</code>가 <code>null</code>이면 Germinoma 줄은 생략한다. 복부 CT도 포함률(<code>recall</code>)을 보여 준다.</li>
-          <li>무릎 MRI의 <code>result</code>가 일치·부분일치·불일치이면 배지와 문구는 뇌 CT와 같다. 일치는 "정답 병변을 잘 포함했습니다.", 부분일치는 일부만 겹친다는 문장, 불일치는 거의 겹치지 않는다는 문장이다. <code>recall</code>은 포함률이다. <code>iou</code>는 저장만 하고 요약의 ROI 정확도 칸은 그리지 않는다. <code>abnormality_bbox</code>가 있으면 정답 박스로 그린다. 소견 목록은 <code>label_ko</code>, <code>verdict</code>, <code>prob</code>다. <code>status</code>가 <code>not_evaluated</code>이면 점수 대신 <code>reason</code>이다. 뇌 MRI의 <code>판독</code> 문장은 무릎에 쓰지 않는다.</li>
+          <li>무릎 MRI의 <code>result</code>가 일치·부분일치·불일치이면 배지와 문구는 뇌 CT와 같다. 일치는 "일치 병변을 잘 포함했습니다.", 부분일치는 일부만 겹친다는 문장, 불일치는 거의 겹치지 않는다는 문장이다. <code>recall</code>은 포함률이다. <code>iou</code>는 저장만 하고 요약의 ROI 정확도 칸은 그리지 않는다. <code>abnormality_bbox</code>가 있으면 일치 박스로 그린다. 소견 목록은 <code>label_ko</code>, <code>verdict</code>, <code>prob</code>다. <code>status</code>가 <code>not_evaluated</code>이면 점수 대신 <code>reason</code>이다. 뇌 MRI의 <code>판독</code> 문장은 무릎에 쓰지 않는다.</li>
           <li>오버레이는 저장된 경로가 우선이고, 없으면 응답의 base64 PNG를 이미지 주소로 만든다.</li>
-          <li>리뷰 영상은 <code>XrayViewer.vue</code>다. <code>drawable</code>은 거짓이라 새로 그리지 않는다. 확대·축소·기본크기는 <code>zoom</code>을 바꾸고, 팬은 영상을 끌어 옮기고, 밝기는 <code>brightness</code>와 <code>contrast</code>를 바꾼다. 리셋은 배율 1, 위치 원점, 밝기 기본으로 되돌린다. 사용자 ROI와 정답 표시는 같은 <code>stage</code> 안에 있어 확대·이동과 함께 움직인다.</li>
+          <li>리뷰 영상은 <code>XrayViewer.vue</code>다. <code>drawable</code>은 거짓이라 새로 그리지 않는다. 확대·축소·기본크기는 <code>zoom</code>을 바꾸고, 팬은 영상을 끌어 옮기고, 밝기는 <code>brightness</code>와 <code>contrast</code>를 바꾼다. 리셋은 배율 1, 위치 원점, 밝기 기본으로 되돌린다. 사용자 ROI와 일치 표시는 같은 <code>stage</code> 안에 있어 확대·이동과 함께 움직인다.</li>
           <li>슬라이스 값이 있으면 결과 배지와 요약에 "슬라이스 N / M"을 보여 준다.</li>
           <li>"다음 문제"는 같은 <code>region</code>, <code>type</code>으로 <code>/medical</code>에 돌아간다. 주소에 <code>review</code>가 있으면 버튼은 "다시 제출"이고, 그 문제 <code>idx</code>로 <code>/medical</code>에 간다. 풀이 화면이 그 영상을 불러온 뒤, 제출은 그 이미지 파일을 <code>POST /learning/roi-grade</code>로 다시 보낸다.</li>
           <li>"학습 종료"는 <code>onDone</code>이 <code>/main</code>으로 보낸다. 세션은 유지된다.</li>
@@ -685,7 +686,34 @@ POST /qa/{idx}/messages  { user_idx, body }</code></pre>
         <pre><code>gradeResult.classification.findings  → 출혈 (ICH) 막대
 gradeResult.germinoma.findings       → Germinoma · 생식세포종양 막대</code></pre>
         <h3>확인하는 법</h3>
-        <p>로그인한 뒤 제출 없이 <code>/medical/review</code>를 열면 목업에 출혈·생식세포종양 예시가 보여야 한다. 넓은 화면에서 오른쪽 요약은 300px에서 360px이고 영상은 남은 가로다. 영상 왼쪽에 확대, 축소, 기본크기, 팬, 밝기, 리셋이 있고, 확대를 누르면 Zoom 숫자가 커져야 한다. 사용자 영역과 정답 표시는 확대·이동 뒤에도 영상과 함께 움직여야 한다. 위 정보 줄의 버튼 배치는 풀이 화면과 같아야 한다. 좁은 화면에서는 영상 아래에 요약이 이어진다. 요약에 "ROI 정확도"는 없고 추정 병명과 포함률만 있어야 한다. <code>review</code>를 붙이면 그 제출의 채점 이미지가 목업 대신 보여야 한다. 그때 "다시 제출"은 같은 <code>idx</code>의 풀이 화면으로 가고, 영역을 그려 제출하면 그 이미지가 <code>/learning/roi-grade</code>로 다시 가야 한다. 무릎 MRI를 제출한 직후 Network에서 리뷰 영상이 <code>/learning/problem/132/image?slice_index=</code>처럼 문제 API여야 하고, "이미지를 불러오지 못했습니다."가 나오면 안 된다. 세션이 없으면 로그인 화면으로 간다. 풀이에서 제출한 직후라면 방금 그린 영역과 서버 판정이 보여야 하고, Network/<code>medlens.review</code>의 <code>germinoma</code>가 있으면 요약에 Germinoma 줄이 나와야 한다. "학습 종료"를 누르면 메인 홈(<code>/main</code>)으로 가야 한다.</p>
+        <p>로그인한 뒤 제출 없이 <code>/medical/review</code>를 열면 목업에 출혈·생식세포종양 예시가 보여야 한다. 넓은 화면에서 오른쪽 요약은 300px에서 360px이고 영상은 남은 가로다. 영상 왼쪽에 확대, 축소, 기본크기, 팬, 밝기, 리셋이 있고, 확대를 누르면 Zoom 숫자가 커져야 한다. 사용자 영역과 일치 표시는 확대·이동 뒤에도 영상과 함께 움직여야 한다. 위 정보 줄의 버튼 배치는 풀이 화면과 같아야 한다. 좁은 화면에서는 영상 아래에 요약이 이어진다. 요약에 "ROI 정확도"는 없고 추정 병명과 포함률만 있어야 한다. <code>review</code>를 붙이면 그 제출의 채점 이미지가 목업 대신 보여야 한다. 그때 "다시 제출"은 같은 <code>idx</code>의 풀이 화면으로 가고, 영역을 그려 제출하면 그 이미지가 <code>/learning/roi-grade</code>로 다시 가야 한다. 무릎 MRI를 제출한 직후 Network에서 리뷰 영상이 <code>/learning/problem/132/image?slice_index=</code>처럼 문제 API여야 하고, "이미지를 불러오지 못했습니다."가 나오면 안 된다. 세션이 없으면 로그인 화면으로 간다. 풀이에서 제출한 직후라면 방금 그린 영역과 서버 판정이 보여야 하고, Network/<code>medlens.review</code>의 <code>germinoma</code>가 있으면 요약에 Germinoma 줄이 나와야 한다. "학습 종료"를 누르면 메인 홈(<code>/main</code>)으로 가야 한다.</p>
+      </section>
+
+      <section id="responsive">
+        <h2>반응형 레이아웃</h2>
+        <h3>무엇을 하나</h3>
+        <p>창 너비가 줄어들어도 가로로 잘리지 않고 메뉴·영상·카드·표를 쓸 수 있다. 넓은 화면의 2열은 한 열로 쌓이고, 헤더 메뉴는 가로로 스크롤된다.</p>
+        <h3>어느 파일인가</h3>
+        <ul>
+          <li><code>MainHeader.vue</code>, <code>PageFrame.vue</code> — 로그인 후 공통 헤더와 전체 높이 프레임. 좁으면 메뉴를 아래로 두고 가로 스크롤한다.</li>
+          <li><code>CaseSolvingPage.vue</code>, <code>CaseReviewPage.vue</code> — 860px 이하에서 영상 아래 사전·요약이 이어진다.</li>
+          <li><code>RoiToolbar.vue</code>, <code>ImageSideToolbar.vue</code>, <code>XrayViewer.vue</code> — 좁은 화면에서 힌트를 숨기고 툴바를 가로로 접는다.</li>
+          <li><code>LearningSidebar.vue</code>와 학습·리뷰노트·학습 기록 페이지 — 800px 이하에서 사이드바를 위쪽 가로 메뉴로 바꾼다.</li>
+          <li><code>indexPage.vue</code>, <code>GlossaryPage.vue</code>, <code>ScreenAnalyzePage.vue</code>, <code>InquiryChat.vue</code> — 카드·2열·문의 창을 좁은 폭에 맞춘다.</li>
+          <li>각 화면의 <code>scoped</code> CSS <code>@media</code>만 쓴다. 전역은 <code>App.vue</code>의 가로 넘침 막기 정도다.</li>
+        </ul>
+        <h3>동작 순서</h3>
+        <ol>
+          <li>브라우저 너비가 960·860·800·720·480px 근처를 지나면 해당 화면의 미디어 쿼리가 그리드·패딩·툴바를 바꾼다.</li>
+          <li>풀이·리뷰는 오른쪽 칸(사전·요약)을 영상 아래로 옮기고, 페이지가 세로로 스크롤된다.</li>
+          <li>헤더 "문의하기" 창은 480px 이하에서 화면 전체를 덮는다.</li>
+          <li>학습 기록 표는 좁으면 가로 스크롤한다. 이벤트 팝업은 뷰포트 안에 맞게 폭을 줄인다.</li>
+        </ol>
+        <pre><code>@media (max-width: 860px) {
+  .content { grid-template-columns: minmax(0, 1fr); }
+}</code></pre>
+        <h3>확인하는 법</h3>
+        <p>개발자 도구에서 iPhone·iPad 폭으로 줄인 뒤 <code>/</code>, <code>/login</code>, <code>/main</code>, <code>/learning</code>, <code>/medical</code>, <code>/medical/review</code>, <code>/analyze</code>, <code>/glossary</code>, <code>/note</code>, <code>/history</code>, <code>/mypage</code>를 연다. 가로 스크롤바가 생기지 않아야 하고, 풀이에서는 영상 아래에 사전이 보여야 한다. 헤더 메뉴는 옆으로 밀면 나머지 항목이 나와야 한다.</p>
       </section>
 
       <section id="todo">

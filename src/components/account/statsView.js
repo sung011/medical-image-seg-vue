@@ -65,12 +65,12 @@ export function msUntilNextKstMidnight(ms) {
   return Math.max(1000, next - kstMs + 1000)
 }
 
-/** 부위 막대 한 줄의 글자: 정답률(소수 1자리까지)과 문제 수. 기록이 없으면 '—·0문제'. */
+/** 부위 막대 한 줄의 글자: 일치률(소수 1자리까지)과 문제 수. 기록이 없으면 '—·0문제'. */
 export function regionText(region) {
   return region.ratePct === null ? `— · ${region.problems}문제` : `${region.ratePct}% (${region.problems}문제)`
 }
 
-/** 정답률 글자: null 이면 '—'(0% 가 아니다). */
+/** 일치률 글자: null 이면 '—'(0% 가 아니다). */
 export function rateText(rate) {
   return rate === null || rate === undefined ? '—' : `${rate}%`
 }

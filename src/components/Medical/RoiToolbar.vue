@@ -106,4 +106,22 @@ export default {
   opacity: 0.65;
   cursor: wait;
 }
+
+@media (max-width: 720px) {
+  .roi-toolbar {
+    height: auto;
+    min-height: 44px;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .submit-btn {
+    margin-left: auto;
+  }
+}
 </style>

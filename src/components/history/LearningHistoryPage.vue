@@ -389,6 +389,10 @@ export default {
   color: #149c94;
 }
 
+.history-table-wrap {
+  width: 100%;
+}
+
 .history-table {
   width: 100%;
   border-collapse: collapse;
@@ -537,6 +541,39 @@ export default {
 
   .history-head {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 800px) {
+  .history-page {
+    flex-direction: column;
+  }
+
+  .history-page__main {
+    padding: 16px 12px 32px;
+  }
+
+  .history-page__panel {
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+
+  .history-head h1 {
+    font-size: 22px;
+  }
+
+  .history-range {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .history-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .history-table {
+    min-width: 640px;
   }
 }
 </style>

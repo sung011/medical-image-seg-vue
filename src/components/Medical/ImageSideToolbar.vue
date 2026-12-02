@@ -90,4 +90,30 @@ export default {
 .side-toolbar button.active {
   background: #374151;
 }
+
+@media (max-width: 720px) {
+  .side-toolbar {
+    left: 6px;
+    top: 8px;
+    height: auto;
+    max-height: calc(100% - 16px);
+    padding: 4px;
+    gap: 2px;
+    border-radius: 14px;
+    overflow-y: auto;
+  }
+
+  .side-toolbar button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .side-toolbar .fa-2x {
+    font-size: 1.35em;
+  }
+
+  .side-toolbar .fontS12 {
+    font-size: 10px;
+  }
+}
 </style>

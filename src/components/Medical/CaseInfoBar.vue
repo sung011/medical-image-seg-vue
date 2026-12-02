@@ -20,7 +20,7 @@
           <ol>
             <li>원 또는 박스를 고른 뒤 영상 위를 드래그해 영역을 지정합니다. 지우기로 지울 수 있습니다.</li>
             <li>제출을 누르면 그린 ROI를 모두 리뷰에 남기고, 여러 개면 전체를 감싼 영역으로 채점합니다.</li>
-            <li>채점이 끝나면 리뷰 화면에서 판정과 오버레이를 확인합니다.</li>
+            <li>채점이 끝나면 리뷰 화면에서 일치 여부와 오버레이를 확인합니다.</li>
           </ol>
         </div>
       </div>
@@ -156,5 +156,35 @@ export default {
 }
 .list-btn:hover {
   background: #eef2f7;
+}
+
+@media (max-width: 720px) {
+  .case-info {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .case-text {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .case-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .guide-panel {
+    width: min(280px, calc(100vw - 48px));
+    right: 0;
+  }
 }
 </style>

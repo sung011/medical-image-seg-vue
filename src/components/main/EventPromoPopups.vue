@@ -294,4 +294,31 @@ export default {
 .event-popup__x {
   cursor: pointer;
 }
+
+@media (max-width: 540px) {
+  .event-popup {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+  }
+
+  .event-popup__head {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .event-popup__period {
+    margin-left: 0;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .event-popup__image {
+    width: calc(100% - 24px);
+    margin: 0 12px;
+  }
+
+  .event-popup__join {
+    margin: 12px 12px 0;
+  }
+}
 </style>

@@ -103,4 +103,24 @@ export default {
 .btn.primary:hover {
   background: #0d9488;
 }
+
+@media (max-width: 720px) {
+  .review-header {
+    height: auto;
+    min-height: 64px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
 </style>

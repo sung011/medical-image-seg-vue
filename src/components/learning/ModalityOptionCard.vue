@@ -82,10 +82,8 @@ export default {
 }
 
 .modality-card__thumb {
-  //flex: 0 0 72px;
-  //width: 72px;
-  width: 140px;
-  //height: 72px;
+  flex: 0 0 auto;
+  width: min(140px, 36%);
   border-radius: 12px;
   overflow: hidden;
   background: #111;
@@ -115,5 +113,24 @@ export default {
 .modality-card__desc {
   font-size: 17px;
   color: #7a8798;
+}
+
+@media (max-width: 480px) {
+  .modality-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .modality-card__thumb {
+    width: 88px;
+  }
+
+  .modality-card__label {
+    font-size: 16px;
+  }
+
+  .modality-card__desc {
+    font-size: 13px;
+  }
 }
 </style>

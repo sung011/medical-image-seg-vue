@@ -23,18 +23,28 @@
     <p v-if="loading" class="status">불러오는 중…</p>
     <p v-else-if="error" class="status error">{{ error }}</p>
     <p v-else-if="!filteredTerms.length" class="status">검색 결과가 없습니다.</p>
-    <ul v-else class="term-list">
-      <li v-for="term in filteredTerms" :key="term.id" class="term-card">
-        <div class="term-title">
-          <strong>{{ term.ko }} <span v-if="term.en">({{ term.en }})</span></strong>
-        </div>
-        <p>{{ term.desc }}</p>
-        <p v-if="term.descEn" class="desc-en">{{ term.descEn }}</p>
-        <div v-if="term.parts.length" class="chips">
-          <span v-for="part in term.parts" :key="part">{{ part }}</span>
-        </div>
-      </li>
-    </ul>
+    <template v-else>
+      <ul class="term-list">
+        <li v-for="term in shownTerms" :key="term.id" class="term-card">
+          <div class="term-title">
+            <strong>{{ term.ko }} <span v-if="term.en">({{ term.en }})</span></strong>
+          </div>
+          <p>{{ term.desc }}</p>
+          <p v-if="term.descEn" class="desc-en">{{ term.descEn }}</p>
+          <div v-if="term.parts.length" class="chips">
+            <span v-for="part in term.parts" :key="part">{{ part }}</span>
+          </div>
+        </li>
+      </ul>
+      <button
+        v-if="filteredTerms.length > shownTerms.length"
+        type="button"
+        class="more"
+        @click="limit += PAGE_SIZE"
+      >
+        더 보기 {{ shownTerms.length }} / {{ filteredTerms.length }}
+      </button>
+    </template>
   </aside>
 </template>
 
@@ -55,14 +65,18 @@ const REGION_LABELS = {
   knee: '무릎'
 }
 
+const PAGE_SIZE = 5
+
 export default {
   name: 'TermDictionary',
   data() {
     return {
+      PAGE_SIZE,
       query: '',
       filter: '전체',
       tags: ['전체'],
       terms: [],
+      limit: PAGE_SIZE,
       loading: false,
       error: '',
       region: '',
@@ -81,6 +95,9 @@ export default {
     filteredTerms() {
       if (this.filter === '전체') return this.terms
       return this.terms.filter((term) => term.parts.includes(this.filter))
+    },
+    shownTerms() {
+      return this.filteredTerms.slice(0, this.limit)
     }
   },
   watch: {
@@ -94,6 +111,9 @@ export default {
     query() {
       clearTimeout(this.searchTimer)
       this.searchTimer = setTimeout(() => this.fetchGlossary(true), 300)
+    },
+    filter() {
+      this.limit = PAGE_SIZE
     }
   },
   beforeUnmount() {
@@ -130,6 +150,7 @@ export default {
       const present = new Set()
       terms.forEach((term) => term.parts.forEach((part) => present.add(part)))
       this.terms = terms
+      this.limit = PAGE_SIZE
       this.tags = ['전체', ...PART_WORDS.filter((word) => present.has(word))]
       if (!this.tags.includes(this.filter)) this.filter = '전체'
     }
@@ -150,7 +171,8 @@ export default {
   gap: 10px;
   min-height: 0;
   height: 100%;
-  max-height: none;
+  max-height: 100%;
+  overflow: hidden;
   box-sizing: border-box;
 }
 h3 {
@@ -228,9 +250,16 @@ h3 {
   font-size: 12px;
   line-height: 1.45;
   color: #4b5563;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .desc-en {
   color: #64748b;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 .chips {
   display: flex;
@@ -243,5 +272,33 @@ h3 {
   background: #e0f2fe;
   color: #0369a1;
   font-size: 11px;
+}
+.more {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #1e3a5f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.more:hover {
+  background: #eef2f7;
+  border-color: #94a3b8;
+}
+
+@media (max-width: 860px) {
+  .dictionary {
+    height: auto;
+    max-height: none;
+  }
+
+  .term-list {
+    flex: 0 1 auto;
+    max-height: 42vh;
+  }
 }
 </style>

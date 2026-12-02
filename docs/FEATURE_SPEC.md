@@ -13,6 +13,7 @@
 - [x] `/main`, `/learning`, `/medical`, `/medical/review`, `/analyze`, `/note`, `/history`, `/glossary`는 `src/components/main/PageFrame.vue`가 붙이는 `MainHeader`를 쓴다. 로고 Mediscan Note, 학습, 용어 사전, 리뷰노트, 화면 분석, 마이페이지, 문의하기, 이름·로그아웃이 같다. 로고는 `src/components/main/BrandMark.vue`다. 흰 배경에서는 Medi가 남색, scan이 파랑, Note가 청록이고, 로그인·가입의 어두운 배경에서는 흰 글씨에 scan만 청록이다. 로고를 누르면 `/main`으로 간다. "화면 분석"은 `/analyze`로, "용어 사전"은 `/glossary`로 이동한다
 - [x] 헤더 "문의하기"는 그 페이지에서 채팅 창을 연다
 - [x] 풀이 화면의 "가이드"는 케이스 정보 줄에 있고, 원/박스 드래그, 제출, 리뷰 순서를 패널로 보여 준다
+- [x] 화면은 좁은 폭에서도 쓸 수 있게 반응형이다. 공통 헤더는 메뉴를 가로 스크롤하고, 사이드바·2열 레이아웃(풀이·리뷰·분석·사전·홈 카드)은 한 열로 쌓인다. 문의 채팅은 좁은 화면에서 전체 화면으로 연다. 브레이크포인트는 주로 960·860·800·720·480px이다
 
 ## 메인 홈 `/main`
 
@@ -131,15 +132,15 @@
 
 ## 문제 풀이 `/medical`
 
-- [x] `GET /learning/problems?st_part=&st_modal=&user_idx=`로 그 부위·영상의 문제 목록과 풀었는지를 받고, 아직 안 푼 첫 문제를 `GET /learning/problem/{번호}`로 연다. 주소에 `idx`가 있으면 목록을 거치지 않고 그 번호만 연다. 정답 병명은 응답에 없다
+- [x] `GET /learning/problems?st_part=&st_modal=&user_idx=`로 그 부위·영상의 문제 목록과 풀었는지를 받고, 아직 안 푼 첫 문제를 `GET /learning/problem/{번호}`로 연다. 주소에 `idx`가 있으면 목록을 거치지 않고 그 번호만 연다. 채점용 병명은 응답에 없다
 - [x] 영상 바이트는 `GET /learning/problem/{번호}/image`로 받는다. 여러 장이면 `?slice_index=`(0부터)를 붙인다. 한 장이면 0번이다
 - [x] `st_image`가 경로 배열(여러 장)이면 MRI·CT 모두 슬라이더·휠로 슬라이스를 넘긴다. 한 장이면 슬라이더 없이 그 장만 쓴다
 - [x] 풀이 화면은 그 문제의 슬라이스(한 장이면 1장)를 모두 받은 뒤에 뷰어를 연다. 경로는 `/stylesheets`이면 그 파일을 한꺼번에 받고, 막히면 `GET /learning/problem/{번호}/image?slice_index=`로 최대 6장씩 받는다. 다 받기 전에는 돌아가는 표시와 "로딩중", 받은 장 수(예: 3 / 13)를 보여 준다. 일정 시간으로 끄지 않는다. 받은 장은 그 문제를 보는 동안 캐시에 둔다
 - [x] ROI 도구: 원, 박스, 지우기. 드래그로 영역을 추가한다
-- [x] 제출 판독은 부위와 영상 종류로 고른다. 뇌 CT·흉부 X-ray·복부 CT는 `POST /learning/roi-grade`다. 흉부는 흉부 모델, 복부(st_part=3)는 복부 장기 검출 모델로 채점하고 `classification.task`는 `abdomen`, `recall`은 포함률, `iou`는 ROI 정확도다. 뇌 MRI는 `POST /api/v1/analyze/brain-mri`, 무릎 MRI는 박스로 `POST /account-api/learning/roi-grade/knee`다. 무릎은 문제를 열 때 `GET /account-api/learning/knee/task?study_idx=`로 `problem_token`을 받고(계정 쿠키 Path=/account-api), 영상은 0번 장부터 연다. 제출은 `study_idx`, `roi_type=box`, `x`, `y`, `width`, `height`, `slice_index`(0부터), `problem_token`과 `X-Medlens-Account`를 보내며 서버 로그인 세션 쿠키가 필요하다. 범위 안의 어느 장이든 승인된 기준 ROI(정규화 좌표)로 채점한다. 토큰이 없거나 틀리면 `token_invalid`다. 응답 `graded:false`이면 `not_graded_message`를 보여 주고 리뷰로 가지 않는다. `result`가 일치·부분일치·불일치(또는 서버의 예전 정답·부분정답·오답)이면 화면에는 일치·부분일치·불일치로 맞추고, `reference_bbox`/`abnormality_bbox`는 정답 박스다. `reading`이 없을 때만 미채점 문구를 쓴다. 지원하지 않는 부위·영상 조합은 안내만 한다. 여러 ROI면 그린 영역을 모두 `userRois`에 저장하고, 채점은 전체를 감싼 박스로 한 번 보낸다. ROI가 하나이고 원이면 원으로 보낸다
+- [x] 제출 판독은 부위와 영상 종류로 고른다. 뇌 CT·흉부 X-ray·복부 CT는 `POST /learning/roi-grade`다. 흉부는 흉부 모델, 복부(st_part=3)는 복부 장기 검출 모델로 채점하고 `classification.task`는 `abdomen`, `recall`은 포함률, `iou`는 ROI 정확도다. 뇌 MRI는 `POST /api/v1/analyze/brain-mri`, 무릎 MRI는 박스로 `POST /account-api/learning/roi-grade/knee`다. 무릎은 문제를 열 때 `GET /account-api/learning/knee/task?study_idx=`로 `problem_token`을 받고(계정 쿠키 Path=/account-api), 영상은 0번 장부터 연다. 제출은 `study_idx`, `roi_type=box`, `x`, `y`, `width`, `height`, `slice_index`(0부터), `problem_token`과 `X-Medlens-Account`를 보내며 서버 로그인 세션 쿠키가 필요하다. 범위 안의 어느 장이든 승인된 기준 ROI(정규화 좌표)로 채점한다. 토큰이 없거나 틀리면 `token_invalid`다. 응답 `graded:false`이면 `not_graded_message`를 보여 주고 리뷰로 가지 않는다. `result`가 일치·부분일치·불일치(또는 서버의 예전 정답·부분정답·오답)이면 화면에는 일치·부분일치·불일치로 맞추고, `reference_bbox`/`abnormality_bbox`는 일치 박스다. `reading`이 없을 때만 미채점 문구를 쓴다. 지원하지 않는 부위·영상 조합은 안내만 한다. 여러 ROI면 그린 영역을 모두 `userRois`에 저장하고, 채점은 전체를 감싼 박스로 한 번 보낸다. ROI가 하나이고 원이면 원으로 보낸다
 - [x] 여러 장일 때 제출은 `slice_index`(0-based)와 `image_path`를 함께 보내고, 한 장이면 생략한다
 - [x] 채점 결과와 사용자 ROI(여러 개면 `userRois`)·슬라이스 정보를 `medlens.review`에 저장하고 `/medical/review`로 이동한다
-- [x] 오른쪽 용어 사전은 `GET /glossary/search`만 쓴다. 검색어가 없으면 주소 부위의 한글 이름을 `q`에 넣고, 검색어가 있으면 그 글자만 `q`에 넣는다. 이름·설명에 나온 뇌·심장·폐·흉부·복부·무릎으로 거른다. 항목은 한글 이름 옆 괄호에 영어 이름, 한글 설명 아래에 영어 설명, 아래에 그 부위 표시를 둔다. 오른쪽 칸은 300px에서 360px이고, 영상은 남은 가로를 쓴다
+- [x] 오른쪽 용어 사전은 `GET /glossary/search`만 쓴다. 검색어가 없으면 주소 부위의 한글 이름을 `q`에 넣고, 검색어가 있으면 그 글자만 `q`에 넣는다. 이름·설명에 나온 뇌·심장·폐·흉부·복부·무릎으로 거른다. 항목은 한글 이름 옆 괄호에 영어 이름, 한글 설명 아래에 영어 설명, 아래에 그 부위 표시를 둔다. 처음에는 5개만 보이고 "더 보기"로 5개씩 늘린다. 설명은 두 줄까지 줄이고, 사전 칸 높이 안에서만 스크롤한다. 검색·부위 필터·주소가 바뀌면 다시 5개부터다. 오른쪽 칸은 300px에서 360px이고, 영상은 남은 가로를 쓴다. 좁은 화면에서는 영상 아래에 사전이 이어지고 페이지를 세로로 스크롤해 사전을 본다. ROI 도구·영상 툴바는 한 줄로 접힌다
 - [x] ROI가 하나도 없으면 제출하지 않고 SweetAlert2로 "ROI를 하나 이상 지정해 주세요."를 보여 준다
 
 ## 의학용어 사전 `/glossary`
@@ -151,7 +152,7 @@
 
 ## 채점 리뷰 `/medical/review`
 
-- [x] 저장된 영상, 사용자 ROI(여러 개면 모두), 오버레이, 판정(일치/부분일치/불일치, 뇌 MRI는 판독)을 보여 준다. 화면은 풀이 화면과 같이 위 정보 줄, 왼쪽 영상, 오른쪽 요약이다. 오른쪽 칸은 300px에서 360px이고 영상은 남은 가로를 쓴다. 좁은 화면에서는 영상 아래에 요약이 이어진다. 리뷰 영상은 풀이와 같이 확대, 축소, 기본크기, 팬, 밝기, 리셋을 쓴다. 정보 줄에 판정과 "다음 문제 가져오기" 또는 "다시 제출", "풀이완료"를 둔다. 무릎 MRI의 일치·부분일치·불일치 배지와 문구는 뇌 CT와 같다. `reference_bbox`가 있으면 정답 박스로 그린다
+- [x] 저장된 영상, 사용자 ROI(여러 개면 모두), 오버레이, 판정(일치/부분일치/불일치, 뇌 MRI는 판독)을 보여 준다. 화면은 풀이 화면과 같이 위 정보 줄, 왼쪽 영상, 오른쪽 요약이다. 오른쪽 칸은 300px에서 360px이고 영상은 남은 가로를 쓴다. 좁은 화면에서는 영상 아래에 요약이 이어진다. 리뷰 영상은 풀이와 같이 확대, 축소, 기본크기, 팬, 밝기, 리셋을 쓴다. 정보 줄에 판정과 "다음 문제 가져오기" 또는 "다시 제출", "풀이완료"를 둔다. 무릎 MRI의 일치·부분일치·불일치 배지와 문구는 뇌 CT와 같다. `reference_bbox`가 있으면 일치 박스로 그린다. 화면 문구는 "정답" 대신 "일치"를 쓴다(범례·피드백·마이페이지 일치률 포함). 서버가 예전 값 `정답`·`부분정답`·`오답`을 보내도 화면에는 일치·부분일치·불일치로 맞춘다
 - [x] 결과 요약은 추정 병명과 포함률만 보여 준다. ROI 정확도 칸은 없다. `iou`는 저장만 하고 이 화면에 그리지 않는다
 - [x] 여러 장에서 제출했으면 슬라이스 번호(예: 슬라이스 43 / 190)를 결과·요약에 보여 준다
 - [x] 결과 요약의 소견 제목은 채점 `classification.task`를 따른다. `hemorrhage`는 출혈(ICH)과 germinoma, `thorax`는 흉부 소견, `abdomen`은 복부 장기, `brain-mri`는 뇌 MRI, `knee`와 `knee-mri`는 무릎 MRI다. `knee-mri`는 `label_ko`, `verdict`, `prob`를 목록으로 보여주고, `status`가 `not_evaluated`이면 점수 대신 `reason`을 보여 준다. 무릎·복부의 일치·부분일치·불일치 문구와 포함률은 뇌 CT와 같다
@@ -184,7 +185,7 @@
 
 - [x] 헤더 "마이페이지"로 들어오고, 세션이 없으면 `/login`으로 보낸다. 쿠키 확인 전 방식으로 로그인한 세션이면 서버를 부르지 않고 다시 로그인을 안내한다
 - [x] `GET /account-api/me`로 이름·학교·전공·아이디와 최근 저장된 제출 최대 5건을 보여 준다. 응답 회원이 화면 세션과 다르면 그리지 않는다
-- [x] `GET /account-api/me/stats`로 격려 문구, 연속 학습일·이번 주 표시, 숫자 4칸(푼 문제·정답률·이번 주 푼 문제·학습한 부위), 최근 7일 막대, 부위별 정답률을 채운다. 서버 계약(합계·범위·`owner_idx`)과 다르면 통계 칸만 오류다. 숫자는 서버가 계산한 값만 쓴다
+- [x] `GET /account-api/me/stats`로 격려 문구, 연속 학습일·이번 주 표시, 숫자 4칸(푼 문제·일치률·이번 주 푼 문제·학습한 부위), 최근 7일 막대, 부위별 일치률을 채운다. 서버 계약(합계·범위·`owner_idx`)과 다르면 통계 칸만 오류다. 숫자는 서버가 계산한 값만 쓴다
 - [x] 통계만 실패하면 프로필·최근 제출은 그대로 두고 "다시 시도"를 보여 준다. 401·403·서버 오류는 고정 안내다. 응답 본문이 멈추면 15초 뒤 실패로 본다
 - [x] 서울 자정이 지나거나 탭에 돌아오면 다시 받는다. 다른 탭에서 계정이 바뀌면 지금 계정을 다시 확인한다
 - [x] "설정 보기"는 `/settings`, "학습 시작"은 `/learning`, 최근 제출 아래 "학습 기록"은 `/history`로 이동한다
