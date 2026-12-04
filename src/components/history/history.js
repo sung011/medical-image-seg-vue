@@ -16,17 +16,32 @@ export function historyImageUrl(path, studyIdx, sliceIndex) {
     return buildImageUrl(path, {studyIdx, sliceIndex})
 }
 
+/** 시간대 없는 시각은 UTC로 저장돼 있다. 뒤에 Z를 붙여 한국 시각으로 읽게 한다. */
 export function parseCreated(value) {
     if (!value) return null
-    const time = new Date(String(value).replace(' ', 'T'))
+    let text = String(value).trim().replace(' ', 'T')
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(text)) text += 'Z'
+    const time = new Date(text)
     return Number.isNaN(time.getTime()) ? null : time
 }
 
 export function formatHistoryDate(value) {
     const time = parseCreated(value)
     if (!time) return value ? String(value) : ''
-    const pad = (number) => String(number).padStart(2, '0')
-    return `${time.getFullYear()}.${pad(time.getMonth() + 1)}.${pad(time.getDate())} ${pad(time.getHours())}:${pad(time.getMinutes())}`
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(time)
+    const pick = (type) => {
+        const found = parts.find((part) => part.type === type)
+        return found ? found.value : ''
+    }
+    return `${pick('year')}.${pick('month')}.${pick('day')} ${pick('hour')}:${pick('minute')}`
 }
 
 export function caseLabel(studyIdx) {

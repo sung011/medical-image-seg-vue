@@ -6,6 +6,7 @@
         <CaseInfoBar
             :case-id="caseId"
             :summary="caseSummary"
+            :multi-roi-hint="gradeHint"
             @go-list="onGoList"
         />
 
@@ -41,7 +42,7 @@
               @update:slice-index="onSliceIndex"
           />
           <p class="footer-hint">
-            ⓘ 원본 의료 영상 파일과 ROI 좌표를 그대로 제출합니다. 여러 개를 그리면 모두 리뷰에 남기고, 전체를 감싼 영역으로 채점합니다.
+            ⓘ 원본 의료 영상 파일과 ROI 좌표를 그대로 제출합니다. {{ footerNote }}
             <template v-if="hasMultiSlices"> 여러 장이면 슬라이더·마우스 휠로 슬라이스를 바꾼 뒤, 보이는 장으로 제출합니다.</template>
           </p>
         </div>
@@ -77,6 +78,27 @@ const ROI_GRADE_API = `${API_BASE}/learning/roi-grade`
 const REVIEW_STORAGE_KEY = 'medlens.review'
 const SLICE_CACHE_MAX = 48
 const PREFETCH_RADIUS = 4
+
+const REGION_LABELS = {
+  brain: '뇌',
+  chest: '흉부',
+  thorax: '흉부',
+  abdomen: '복부',
+  knee: '무릎'
+}
+
+const MODAL_LABELS = {
+  'x-ray': 'X-ray',
+  xray: 'X-ray',
+  ct: 'CT',
+  mri: 'MRI'
+}
+
+function regionTitle(region, modal) {
+  const regionLabel = REGION_LABELS[String(region || '').toLowerCase()] || '영상'
+  const modalLabel = MODAL_LABELS[String(modal || '').toLowerCase()] || modal || ''
+  return modalLabel ? `${regionLabel} · ${modalLabel}` : regionLabel
+}
 
 function imagePath(path) {
   if (!path) return ''
@@ -225,6 +247,20 @@ export default {
     },
     sliceTotal() {
       return this.hasMultiSlices ? this.slicePaths.length : 0
+    },
+    gradeHint() {
+      const region = String(this.$route.query.region || '').toLowerCase()
+      if (region === 'chest' || region === 'thorax') {
+        return '제출을 누르면 그린 영역을 모두 리뷰에 남기고, 의심 부위마다 따로 채점합니다.'
+      }
+      return '제출을 누르면 그린 영역을 모두 리뷰에 남기고, 여러 개면 전체를 감싼 영역으로 채점합니다.'
+    },
+    footerNote() {
+      const region = String(this.$route.query.region || '').toLowerCase()
+      if (region === 'chest' || region === 'thorax') {
+        return '여러 개를 그리면 모두 리뷰에 남기고, 의심 부위마다 따로 채점합니다.'
+      }
+      return '여러 개를 그리면 모두 리뷰에 남기고, 전체를 감싼 영역으로 채점합니다.'
     }
   },
   created() {
@@ -548,8 +584,7 @@ export default {
         await this.applySlice(0, {clearRois: true})
         this.caseId = String(problem.idx ?? '-').padStart(2, '0')
         const sliceNote = paths.length > 1 ? ` · 슬라이스 ${paths.length}장` : ''
-        this.caseSummary =
-            `${stPart.toUpperCase()} · ${stModal} 영상 판독 학습 문제입니다.${sliceNote}`
+        this.caseSummary = `${regionTitle(stPart, stModal)} 영상 판독 학습 문제입니다.${sliceNote}`
       } catch (e) {
         this.caseId = '-'
         this.clearSliceCache()

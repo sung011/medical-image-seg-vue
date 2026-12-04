@@ -11,6 +11,7 @@
       <article class="stat-card">
         <span class="stat-icon orange"><i class="fa fa-pie-chart"></i></span>
         <p>포함률</p>
+        <p class="stat-hint">정답 영역 중 표시한 비율</p>
         <strong>{{ coverageText }}</strong>
         <div class="bar"><span :style="{ width: (coveragePercent || 0) + '%' }"></span></div>
       </article>
@@ -79,7 +80,6 @@
           <a :href="ref.url" target="_blank" rel="noopener noreferrer">
             {{ ref.title }}
           </a>
-          <p>{{ ref.url }}</p>
         </li>
       </ul>
     </ReviewAccordion>
@@ -278,23 +278,18 @@ export default {
     },
     terms() {
       if (this.usingMock) {
-        return [
-          '지주막하출혈(subarachnoid)',
-          '두개내출혈(any)',
-          '생식세포종양(germinoma)'
-        ]
+        return ['지주막하출혈', '두개내출혈', '생식세포종양']
       }
       const chips = []
       const named = (this.readingTask === 'thorax' || this.readingTask === 'abdomen' || this.readingTask === 'brain-mri' || this.readingTask === 'knee-mri')
         ? this.primaryFindings
         : this.ichFindings
       named.slice(0, 4).forEach((item) => {
-        if (item.label_ko && item.label) chips.push(`${item.label_ko}(${item.label})`)
-        else chips.push(item.label_ko || item.label)
+        const name = item.label_ko || item.label
+        if (name) chips.push(name)
       })
       this.germinomaFindings.forEach((item) => {
-        if (item.label_ko && item.label) chips.push(`${item.label_ko}(${item.label})`)
-        else chips.push(item.label_ko || item.label || '생식세포종양')
+        chips.push(item.label_ko || '생식세포종양')
       })
       return chips.length ? chips : [this.diseaseName]
     },
@@ -383,6 +378,12 @@ h2 {
   margin: 0 0 4px;
   font-size: 12px;
   color: #64748b;
+}
+.stat-hint {
+  margin: 0 0 4px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #94a3b8;
 }
 .stat-card strong {
   display: block;
@@ -491,11 +492,8 @@ h2 {
 .refs a:hover {
   text-decoration: underline;
 }
-.refs p {
-  margin: 2px 0 10px;
-  font-size: 12px;
-  color: #94a3b8;
-  word-break: break-all;
+.refs li + li {
+  margin-top: 8px;
 }
 p {
   margin: 0 0 8px;

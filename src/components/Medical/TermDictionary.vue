@@ -250,16 +250,11 @@ h3 {
   font-size: 12px;
   line-height: 1.45;
   color: #4b5563;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .desc-en {
   color: #64748b;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
 }
 .chips {
   display: flex;

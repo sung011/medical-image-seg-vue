@@ -46,7 +46,7 @@
                     <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
                   </svg>
                 </div>
-                <p class="stat-card__label">일치률</p>
+                <p class="stat-card__label">일치율</p>
                 <p class="stat-card__value">{{ summary.accuracy }}<span>%</span></p>
                 <div class="stat-card__bar"><span :style="{ width: summary.accuracy + '%' }"></span></div>
                 <p class="stat-card__caption">총 {{ summary.correctStudies }} / {{ summary.solved }} 케이스 일치</p>

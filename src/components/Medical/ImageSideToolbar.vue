@@ -47,8 +47,9 @@ export default {
 
 <style scoped>
 .fontS12 {
-  font-size: 12px;
+  font-size: 11px;
   display: block;
+  white-space: nowrap;
 }
 
 .mb2 {
@@ -63,21 +64,20 @@ export default {
 .side-toolbar {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 4px;
   padding: 8px 6px;
   background: #111827;
-  /* border-radius: 8px; */
-  position: absolute;
-  left: 10px;
-  z-index: 100;
-  top: 40px;
-  height: 380px;
-  border-radius: 20px;
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  align-self: stretch;
+  border-radius: 8px 0 0 8px;
 }
 
 .side-toolbar button {
-  width: 55px;
-  height: 60px;
+  width: 72px;
+  height: 56px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -93,18 +93,14 @@ export default {
 
 @media (max-width: 720px) {
   .side-toolbar {
-    left: 6px;
-    top: 8px;
-    height: auto;
-    max-height: calc(100% - 16px);
+    max-height: 100%;
     padding: 4px;
     gap: 2px;
-    border-radius: 14px;
     overflow-y: auto;
   }
 
   .side-toolbar button {
-    width: 44px;
+    width: 60px;
     height: 44px;
   }
 

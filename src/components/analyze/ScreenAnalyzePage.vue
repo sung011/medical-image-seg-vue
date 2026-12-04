@@ -36,13 +36,12 @@
                 </select>
               </label>
               <button type="button" :disabled="sharing" @click="onShare">화면 공유 시작</button>
-              <label class="file-pick" :class="{ disabled: sharing }">
+              <label class="file-pick">
                 이미지 열기
                 <input
                     ref="fileInput"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    :disabled="sharing"
                     @change="onPickFile"
                 >
               </label>
@@ -137,7 +136,6 @@
                 <div v-if="explainLoading" class="explain-loading">
                   <div class="spinner" aria-hidden="true"></div>
                   <p>MedGemma가 한국어 판독문을 생성 중입니다<span class="loading-dots"></span></p>
-                  <p class="sub">Hugging Face Inference API로 원격 생성합니다. (로컬 8GB 다운로드 없음)</p>
                 </div>
                 <p v-else-if="explainError" class="explain-error">해설 생성 실패: {{ explainError }}</p>
                 <div v-else class="report-wrap">
@@ -167,9 +165,9 @@
             </div>
 
             <div class="disclaimer">
-              ※ 본 화면은 <strong>가능성 검증용 프로토타입</strong>입니다.
+              ※ 이 결과는 학습용 참고입니다.
               실제 의료 진단이 아니며, 최종 판단은 의사에게 있습니다.
-              분석은 고른 대상(뇌 CT, 흉부 X-ray, 복부 CT, 뇌 MRI, 무릎 MRI) API를 사용합니다.
+              분석은 고른 대상(뇌 CT, 흉부 X-ray, 복부 CT, 뇌 MRI, 무릎 MRI)을 사용합니다.
               복부 CT는 장기 위치 학습용이며 질환 진단이 아닙니다.
               한국어 판독은 뇌 CT·복부 CT의 MedGemma 해설이 있습니다.
             </div>
@@ -442,22 +440,6 @@ export default {
         }
         const stream = canvas.captureStream(1)
         this.bindShareStream(stream, '이미지 로드 완료 · 드래그로 영역 선택')
-        // 자동 테스트·빠른 확인용: 전체 영역을 ROI 로 잡는다.
-        this.$nextTick(() => {
-          this.syncOverlaySize()
-          const overlay = this.$refs.overlay
-          if (!overlay || overlay.width < 16 || overlay.height < 16) return
-          this.roi = {
-            x: Math.round(overlay.width * 0.1),
-            y: Math.round(overlay.height * 0.1),
-            w: Math.round(overlay.width * 0.8),
-            h: Math.round(overlay.height * 0.8)
-          }
-          this.hasRoi = true
-          this.step = Math.max(this.step, 2)
-          this.drawRoi()
-          this.setStatus('이미지 ROI 준비됨 · ‘선택 영역 분석’을 누르세요.')
-        })
       } catch (e) {
         this.setStatus(`이미지 열기 실패: ${e.message || e}`)
       } finally {

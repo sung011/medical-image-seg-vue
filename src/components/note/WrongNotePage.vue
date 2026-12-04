@@ -50,6 +50,7 @@
                   <h2>{{ item.disease }}</h2>
                   <span class="note-badge" :class="'is-' + item.solution">{{ item.solutionLabel }}</span>
                 </div>
+                <p v-if="item.caseLabel" class="note-card__case">{{ item.caseLabel }}</p>
                 <p class="note-card__meta">{{ item.partLabel }} {{ item.modalLabel }}</p>
                 <p class="note-card__date">{{ item.dateLabel }}</p>
                 <button type="button" class="note-card__retry" @click="onRetry(item)">다시 풀기</button>
@@ -362,10 +363,16 @@ export default {
 }
 
 .note-card__meta,
-.note-card__date {
+.note-card__date,
+.note-card__case {
   margin: 6px 0 0;
   color: #8b97a8;
   font-size: 12px;
+}
+
+.note-card__case {
+  color: #1e3a5f;
+  font-weight: 700;
 }
 
 .note-card__retry {

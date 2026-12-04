@@ -285,8 +285,8 @@ export default {
   color: #166534;
 }
 .badge.partial {
-  background: #ffe4e6;
-  color: #be123c;
+  background: #fff1df;
+  color: #d97706;
 }
 .badge.wrong {
   background: #fee2e2;

@@ -43,9 +43,6 @@
                 <div class="text-r">
                     <router-link to="/login">이미 계정이 있으신가요? 로그인</router-link>
                 </div>
-                <div class="text-r">
-                    <span>가입 후 직군을 선택하면 학습을 시작할 수 있습니다.</span>
-                </div>
             </div>
             <div v-show="!isFirstStep" class="reg-02">
                 <div class="text-r">

@@ -52,7 +52,7 @@
                 <p class="status__value">{{ item.solvedCount }}문제</p>
               </div>
               <div class="status__item">
-                <p class="status__label">일치률</p>
+                <p class="status__label">일치율</p>
                 <p class="status__value">{{ item.accuracy }}%</p>
               </div>
             </div>

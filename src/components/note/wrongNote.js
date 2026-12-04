@@ -36,9 +36,21 @@ export function noteImageUrl(path, studyIdx, sliceIndex) {
 
 export function formatNoteDate(value) {
     if (!value) return ''
-    const day = String(value).replace('T', ' ').slice(0, 10)
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return String(value)
-    return day.replace(/-/g, '.')
+    let text = String(value).trim().replace(' ', 'T')
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/.test(text)) text += 'Z'
+    const time = new Date(text)
+    if (Number.isNaN(time.getTime())) return String(value)
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(time)
+    const pick = (type) => {
+        const found = parts.find((part) => part.type === type)
+        return found ? found.value : ''
+    }
+    return `${pick('year')}.${pick('month')}.${pick('day')}`
 }
 
 function mapRoi(value) {
@@ -56,6 +68,12 @@ function mapRoi(value) {
         width,
         height
     }
+}
+
+export function caseLabel(studyIdx) {
+    const study = Number(studyIdx)
+    if (!Number.isFinite(study) || study < 1) return ''
+    return `CASE ${String(study).padStart(2, '0')}`
 }
 
 export function mapNoteItem(row) {
@@ -80,7 +98,8 @@ export function mapNoteItem(row) {
         userRoi,
         userRois: rois.length ? rois : (userRoi ? [userRoi] : []),
         createdAt: row.created_at || '',
-        dateLabel: formatNoteDate(row.created_at)
+        dateLabel: formatNoteDate(row.created_at),
+        caseLabel: caseLabel(row.study_idx)
     }
 }
 
@@ -100,7 +119,8 @@ export function latestPerStudy(items) {
     const seen = new Set()
     const kept = []
     items.forEach((item) => {
-        const key = item.studyIdx != null ? `study:${item.studyIdx}` : `review:${item.idx}`
+        const study = Number(item.studyIdx)
+        const key = Number.isFinite(study) && study >= 1 ? `study:${study}` : `review:${item.idx}`
         if (seen.has(key)) return
         seen.add(key)
         kept.push(item)

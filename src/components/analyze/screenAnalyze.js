@@ -231,9 +231,6 @@ function presentScreen(data, kind) {
     overlay: data.overlay_png_base64 || '',
     notes,
     meta: [
-      data.roi ? `ROI 크기: ${data.roi.width}×${data.roi.height}` : '',
-      data.image_stats ? `밝기 평균/편차: ${data.image_stats.mean} / ${data.image_stats.std}` : '',
-      data.latency_ms != null ? `추론 시간: ${data.latency_ms}ms` : '',
       data.overlay_summary ? `${abdomen ? '장기 위치' : '이상 부위'}: ${data.overlay_summary}` : ''
     ].filter(Boolean),
     groups
@@ -256,7 +253,6 @@ function presentBrainMri(data) {
       ...(data.limitations || [])
     ].filter(Boolean),
     meta: [
-      data.latency_ms != null ? `추론 시간: ${data.latency_ms}ms` : '',
       data.input_scope ? `입력 범위: ${data.input_scope}` : ''
     ].filter(Boolean),
     groups: [{ title: '질환 위치와 점수', findings }]
@@ -285,7 +281,6 @@ function presentKnee(data) {
     overlay: visual.overlay_png_base64 || '',
     notes,
     meta: [
-      data.latency_ms != null ? `추론 시간: ${data.latency_ms}ms` : '',
       visual.acl_location_status ? `ACL 위치: ${visual.acl_location_status}` : ''
     ].filter(Boolean),
     groups: [{ title: '이상 · ACL · 반월판', findings }]

@@ -92,7 +92,7 @@
                 }}</span><span class="stat__cap">푼 문제</span></div>
               <div class="stat"><span class="stat__num" data-testid="stat-rate">{{
                   rate(statData.summary.ratePct)
-                }}</span><span class="stat__cap">일치률</span></div>
+                }}</span><span class="stat__cap">일치율</span></div>
               <div class="stat"><span class="stat__num"
                                       data-testid="stat-weekly">{{ cal.weekly === null ? '—' : cal.weekly }}</span><span
                   class="stat__cap">이번 주 푼 문제</span></div>
@@ -121,14 +121,14 @@
               </section>
 
               <section class="card" data-testid="regions-card">
-                <h3 class="card__title">부위별 일치률</h3>
+                <h3 class="card__title">부위별 일치율</h3>
                 <ul class="regions" data-testid="regions">
                   <li v-for="r in statData.regions" :key="r.code" class="region" data-testid="region-item">
                     <div class="region__head"><span>{{ r.label }}</span><span class="muted tone"
                                                                               data-testid="region-text">{{
                         regionLabel(r)
                       }}</span></div>
-                    <div v-if="r.ratePct !== null" class="meter" role="progressbar" :aria-label="r.label + ' 일치률'"
+                    <div v-if="r.ratePct !== null" class="meter" role="progressbar" :aria-label="r.label + ' 일치율'"
                          aria-valuemin="0" aria-valuemax="100" :aria-valuenow="r.ratePct"><i
                         :style="{ width: r.ratePct + '%' }"/></div>
                     <div v-else class="meter" aria-hidden="true"/>
@@ -139,7 +139,7 @@
               </section>
             </div>
 
-            <p class="muted help tone" data-testid="stats-help">저장된 채점 기록 기준입니다. 같은 문제는 한 번만 세고, 일치률은 문제별 마지막 채점으로 계산하며
+            <p class="muted help tone" data-testid="stats-help">저장된 채점 기록 기준입니다. 같은 문제는 한 번만 세고, 일치율은 문제별 마지막 채점으로 계산하며
               부분일치는 일치에 포함하지 않아요. 연속 학습일은 하루에 서로 다른 문제를 {{ cal.dailyGoal }}개 이상 푼 날만 세어요. 숫자는 실제 출석이나 공부 시간을 뜻하지
               않아요.</p>
             <p v-if="qualityNote" class="muted help tone" data-testid="stats-quality">{{ qualityNote }}</p>

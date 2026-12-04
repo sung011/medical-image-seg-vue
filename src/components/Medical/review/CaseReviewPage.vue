@@ -172,7 +172,7 @@ export default {
       this.$router.push({ path: '/medical', query: this.reviewQuery() })
     },
     onDone() {
-      this.$router.push('/main')
+      this.$router.push('/note')
     }
   }
 }

@@ -50,9 +50,8 @@
       />
 
       <div class="overlay-meta">
-        <div>W {{ windowW }} / L {{ windowL }}</div>
-        <div>Zoom {{ zoom.toFixed(2) }}x</div>
-        <div v-if="hasSlices">Slice {{ sliceIndex + 1 }} / {{ sliceTotal }}</div>
+        <div>확대 {{ zoom.toFixed(2) }}배</div>
+        <div v-if="hasSlices">슬라이스 {{ sliceIndex + 1 }} / {{ sliceTotal }}</div>
       </div>
       <div class="orient">R</div>
       <div v-if="hasSlices" class="slice-bar">
@@ -137,8 +136,6 @@ export default {
       pan: {x: 0, y: 0},
       brightness: 1,
       contrast: 1,
-      windowW: 4096,
-      windowL: 2048,
       viewMode: 'draw',
       panning: false,
       panPointerId: null,
@@ -184,11 +181,9 @@ export default {
       if (this.brightness === 1) {
         this.brightness = 1.25
         this.contrast = 1.2
-        this.windowL = 1800
       } else {
         this.brightness = 1
         this.contrast = 1
-        this.windowL = 2048
       }
     },
     resetView() {
@@ -196,8 +191,6 @@ export default {
       this.pan = {x: 0, y: 0}
       this.brightness = 1
       this.contrast = 1
-      this.windowW = 4096
-      this.windowL = 2048
       this.viewMode = 'draw'
     },
     getImageLayout() {
@@ -345,8 +338,7 @@ export default {
 .orient {
   position: absolute;
   top: 10px;
-  left: 90px;
-  //left: 12px;
+  left: 12px;
   z-index: 4;
   color: #fff;
   font-weight: 700;
